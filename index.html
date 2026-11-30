@@ -71,6 +71,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 4px;b
 <script>
 const $=s=>document.querySelector(s);
 const SB_URL='https://seqbrvphiymyvidldhxy.supabase.co',SB_KEY='sb_publishable_ZiMjd46BM8qH2vInd2f8Eg_l2tcCIK9';
+const URL_ERR=(new URLSearchParams((location.hash||'').slice(1)).get('error_description')||'').replace(/\+/g,' ');
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let D={shop:null,custs:[],led:[]};
 const uid=()=>crypto.randomUUID();
@@ -80,7 +81,7 @@ const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).
 const fmt=d=>d?d.split('-').reverse().join('/'):'–';
 const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const paise=v=>Math.round(parseFloat(v)*100);
-let S={v:'home',cid:null,q:'',rng:'month',lc:'',auth:'loading',mode:'login',key:null,loaded:false,err:null,email:''},busy=false,pend=null;
+let S={v:'home',cid:null,q:'',rng:'month',lc:'',auth:'loading',urlErr:URL_ERR,mode:'login',key:null,loaded:false,err:null,email:''},busy=false,pend=null;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2400)}
 function sheet(h){$('#shc').innerHTML=h;$('#sh').className='on'}
@@ -268,24 +269,43 @@ function remind(){
 <p class="mut">WhatsApp khulega aur message pehle se likha hoga; bhejne ke liye aapko send dabana hoga. Automatic reminders server jodne ke baad (Phase 7) chalu honge.</p>`}
 
 /* ---- auth + data load ---- */
+function authErr(e){const m=(e.message||'').toLowerCase(),c=e.code||'';
+  if(c==='invalid_credentials'||m.includes('invalid login'))return 'Email ya password galat hai. "Dikhayein" dabakar password check karein, ya "Password bhool gaye?" se reset karein. Naya account banana ho to "Naya account" dabayein.';
+  if(c==='email_not_confirmed'||m.includes('not confirmed'))return 'Email abhi verify nahi hua. Inbox (aur Spam) mein verification link dabayein.';
+  if(c==='user_already_exists'||m.includes('already registered'))return 'Is email se account pehle se hai. Login karein ya password reset karein.';
+  if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||m.includes('rate limit'))return 'Bahut zyada request ho gayi. Thodi der baad dobara try karein.';
+  if(m.includes('failed to fetch')||m.includes('network'))return 'Internet ya server se connection nahi ho paya. Dobara try karein.';
+  return e.message||'Kuch gadbad ho gayi. Dobara try karein.'}
 function authView(){const m=S.mode,t={login:'Login',signup:'Naya account',forgot:'Password bhool gaye?'}[m];
+const pw=(id,l,ac)=>`<label>${l}<div style="position:relative"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" style="padding-right:84px"><button type="button" class="btn o sm" style="position:absolute;right:5px;top:9px;padding:3px 10px" onclick="togglePw()">Dikhayein</button></div></label>`;
 return`<div class="top"><h1 class="ok">SmartKhata</h1></div><div class="card"><h2 style="margin-top:0">${t}</h2><p class="mut">Digital Udhaar & Khata – aapki dukaan ka hisaab.</p>
-<label>Email<input id="ae" type="email" autocomplete="email"></label>${m!=='forgot'?`<label>Password (kam se kam 8 akshar)<input id="ap" type="password" autocomplete="${m==='login'?'current-password':'new-password'}"></label>`:''}
-<div id="er" class="err"></div><div id="ok" class="ok" style="font-size:14px;margin-top:6px"></div>
+<label>Email<input id="ae" type="email" autocomplete="email" autocapitalize="none" inputmode="email"></label>
+${m!=='forgot'?pw('ap',m==='signup'?'Password (kam se kam 8 akshar)':'Password',m==='login'?'current-password':'new-password'):''}
+${m==='signup'?pw('ap2','Password dobara likhein','new-password'):''}
+<div id="er" class="err">${esc(S.urlErr||'')}</div><div id="ok" class="ok" style="font-size:14px;margin-top:6px"></div>
 <button class="btn" id="ab" style="width:100%;margin-top:14px" onclick="doAuth()">${{login:'Login karein',signup:'Account banayein',forgot:'Reset link bhejein'}[m]}</button>
-<div class="tools" style="margin-top:12px">${m!=='login'?`<button class="btn o sm" onclick="S.mode='login';render()">Login</button>`:''}${m!=='signup'?`<button class="btn o sm" onclick="S.mode='signup';render()">Naya account</button>`:''}${m==='login'?`<button class="btn o sm" onclick="S.mode='forgot';render()">Password bhool gaye?</button>`:''}</div></div>`}
+<div class="tools" style="margin-top:12px">${m!=='login'?`<button class="btn o sm" onclick="S.mode='login';S.urlErr='';render()">Login</button>`:''}${m!=='signup'?`<button class="btn o sm" onclick="S.mode='signup';S.urlErr='';render()">Naya account</button>`:''}${m==='login'?`<button class="btn o sm" onclick="S.mode='forgot';S.urlErr='';render()">Password bhool gaye?</button>`:''}</div></div>`}
+function togglePw(){['ap','ap2'].forEach(i=>{const x=$('#'+i);if(x)x.type=x.type==='password'?'text':'password'})}
+const backUrl=()=>location.href.split('#')[0].split('?')[0];
+async function resendMail(){const e=$('#ae').value.trim().toLowerCase();const r=await sb.auth.resend({type:'signup',email:e,options:{emailRedirectTo:backUrl()}});$('#ok').textContent=r.error?'':'Verification email dobara bhej diya.';if(r.error)$('#er').textContent=authErr(r.error)}
 async function doAuth(){
-  if(busy)return;const e=$('#ae').value.trim(),p=$('#ap')?$('#ap').value:'',m=S.mode;$('#er').textContent='';$('#ok').textContent='';
+  if(busy)return;const e=$('#ae').value.trim().toLowerCase(),p=$('#ap')?$('#ap').value:'',m=S.mode;$('#er').textContent='';$('#ok').textContent='';S.urlErr='';
   if(!/^\S+@\S+\.\S+$/.test(e))return $('#er').textContent='Sahi email daalein';
   if(m!=='forgot'&&p.length<8)return $('#er').textContent='Password kam se kam 8 akshar ka rakhein';
-  busy=true;$('#ab').disabled=true;const back=location.href.split('#')[0].split('?')[0];let r;
-  if(m==='login')r=await sb.auth.signInWithPassword({email:e,password:p});
-  else if(m==='signup')r=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:back}});
-  else r=await sb.auth.resetPasswordForEmail(e,{redirectTo:back});
+  if(m==='signup'&&p!==$('#ap2').value)return $('#er').textContent='Dono password match nahi kar rahe. Dobara check karein.';
+  busy=true;$('#ab').disabled=true;let r;
+  try{
+    if(m==='login')r=await sb.auth.signInWithPassword({email:e,password:p});
+    else if(m==='signup')r=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:backUrl()}});
+    else r=await sb.auth.resetPasswordForEmail(e,{redirectTo:backUrl()});
+  }catch(x){r={error:x}}
   busy=false;const b=$('#ab');if(b)b.disabled=false;
-  if(r.error)return $('#er').textContent=r.error.message;
-  if(m==='signup'&&!r.data.session)$('#ok').textContent='Verification email bhej diya. Email ka link dabayein, phir login karein.';
-  if(m==='forgot')$('#ok').textContent='Password reset link email par bhej diya.';
+  if(r.error){$('#er').textContent=authErr(r.error);if((r.error.code||'')==='email_not_confirmed')$('#ok').innerHTML='<button class="btn o sm" onclick="resendMail()">Verification email dobara bhejein</button>';return}
+  if(m==='signup'){
+    if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return $('#er').textContent=authErr({code:'user_already_exists'});
+    if(!r.data.session)$('#ok').textContent='Verification email bhej diya. Inbox (aur Spam) mein link dabayein, phir yahin login karein.';
+  }
+  if(m==='forgot')$('#ok').textContent='Agar ye email registered hai to reset link bhej diya gaya hai. Inbox aur Spam dekhein.';
 }
 function recoverView(){return`<div class="top"><h1 class="ok">SmartKhata</h1></div><div class="card"><h2 style="margin-top:0">Naya password set karein</h2><label>Naya password<input id="np" type="password" autocomplete="new-password"></label><div id="er" class="err"></div><button class="btn" style="width:100%;margin-top:14px" onclick="doRecover()">Password badlein</button></div>`}
 async function doRecover(){const p=$('#np').value;if(p.length<8)return $('#er').textContent='Password kam se kam 8 akshar ka rakhein';const r=await sb.auth.updateUser({password:p});if(r.error)return $('#er').textContent=r.error.message;toast('Password badal gaya');S.auth='in';S.loaded=false;render();loadAll()}

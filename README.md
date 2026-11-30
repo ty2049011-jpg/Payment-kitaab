@@ -29,3 +29,10 @@ Multi-tenant udhaar/khata app for small Indian shops. Frontend is a single stati
 5. Subscription plans and limits (no fake payments)
 6. Platform admin panel (`admin_stats()` is ready)
 7. Hardening: rate limits, audit review, load test
+
+## Auth troubleshooting (important)
+- Supabase Dashboard → Authentication → **URL Configuration**:
+  - **Site URL** = your live site (e.g. `https://paymenthisaab.netlify.app`). If it is left as `http://localhost:3000`, email verification and password-reset links open localhost and fail.
+  - **Redirect URLs** → add `https://paymenthisaab.netlify.app/**` (and any custom domain). Links to URLs not on this list silently fall back to the Site URL.
+- Built-in Supabase email is for testing only (very low hourly limit). For production configure **custom SMTP** (Resend, Brevo, SES) under Authentication → SMTP Settings.
+- Turn on **Leaked password protection** (Authentication → Providers/Password settings) if your plan supports it.
