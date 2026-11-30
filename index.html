@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartKhata – Digital Udhaar & Khata</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0e8a55;--gd:#0a6b42;--ink:#0f1f3d;--mut:#5b6b85;--line:#e3e8ef;--bg:#fff;--tint:#eef7f2;--red:#c0392b;--amb:#b7791f;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e8eefc;--mut:#9aa9c4;--line:#24324d;--bg:#0b1322;--tint:#10261f;--card:#111c31;--g:#2fbf82;--gd:#2fbf82;--red:#ff7b6b;--amb:#f0b64a}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Hind,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+#app{max-width:760px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:18px 0 8px}h3{font-size:15px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:620px){.grid.s4{grid-template-columns:repeat(4,1fr)}}
+.stat b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.stat.hero{grid-column:1/-1;background:var(--g);border-color:var(--g);color:#fff}
+.stat.hero .mut{color:#d7f2e5}.stat.hero b{font-size:30px}
+.bad{color:var(--red)}.ok{color:var(--g)}.warn{color:var(--amb)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;background:var(--g);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.o{background:transparent;color:var(--g);border:1.5px solid var(--g)}.btn.r{background:var(--red)}.btn.sm{padding:7px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qa button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--tint);border:0;border-radius:12px;padding:12px 4px;cursor:pointer}
+.qa span{display:block;font-size:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row>div:first-child{min-width:0}.row b{display:block;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--g)}
+.pill.bad{background:#fdecea;color:var(--red)}.pill.warn{background:#fdf3dc;color:var(--amb)}
+@media (prefers-color-scheme:dark){.pill.bad{background:#3a1d1a}.pill.warn{background:#3a2e12}}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+label{display:block;font-size:14px;font-weight:600;margin-top:12px}label.c{display:flex;gap:10px;align-items:flex-start;font-weight:500}label.c input{width:auto;margin:4px 0 0}
+.err{color:var(--red);font-size:13px;margin-top:3px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{display:flex;width:100%;max-width:760px;align-items:flex-end}
+nav button{flex:1;font:inherit;font-size:12px;font-weight:600;color:var(--mut);background:none;border:0;padding:8px 2px 9px;cursor:pointer}
+nav button span{display:block;font-size:20px}nav button.on{color:var(--g)}
+nav .plus{flex:0 0 64px}nav .plus span{background:var(--g);color:#fff;width:54px;height:54px;border-radius:50%;margin:-22px auto 2px;display:grid;place-items:center;font-size:28px;box-shadow:0 4px 12px rgba(14,138,85,.35)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
+.bars i{display:block;width:100%;border-radius:5px 5px 0 0;min-height:2px}
+.bars .p{display:flex;gap:3px;align-items:flex-end;width:100%;flex:1}
+.bars .p i{flex:1}
+#sh{position:fixed;inset:0;background:rgba(10,20,40,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#sh.on{display:flex}
+#sh>div{background:var(--bg);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#sh>div{animation:none}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%}
+#toast.on{opacity:1}
+.item{display:grid;grid-template-columns:1fr 64px 84px;gap:6px}
+.book{background:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);border-left:3px solid #e8a0a0;padding-left:10px}
+.book .row{border:0;min-height:34px;padding:0;line-height:34px}.book .row.x{opacity:.5;text-decoration:line-through}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips{display:flex;gap:6px;overflow:auto;margin:8px 0}.chips button{font:inherit;font-size:13px;white-space:nowrap;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 12px}.chips button.on{background:var(--g);border-color:var(--g);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+@media print{nav,.noprint,#sh,#toast{display:none!important}#app{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sh"><div id="shc"></div></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const SB_URL='https://seqbrvphiymyvidldhxy.supabase.co',SB_KEY='sb_publishable_ZiMjd46BM8qH2vInd2f8Eg_l2tcCIK9';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let D={shop:null,custs:[],led:[]};
+const uid=()=>crypto.randomUUID();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=p=>'₹'+(p/100).toLocaleString('en-IN',{minimumFractionDigits:p%100?2:0,maximumFractionDigits:2});
+const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=d=>d?d.split('-').reverse().join('/'):'–';
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const paise=v=>Math.round(parseFloat(v)*100);
+let S={v:'home',cid:null,q:'',rng:'month',lc:'',auth:'loading',mode:'login',key:null,loaded:false,err:null,email:''},busy=false,pend=null;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2400)}
+function sheet(h){$('#shc').innerHTML=h;$('#sh').className='on'}
+function closeSheet(){$('#sh').className='';busy=false}
+$('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
+function ask(msg,label,fn,cls){pend=fn;sheet(`<h3>${esc(msg)}</h3><div class="tools" style="margin-top:16px"><button class="btn ${cls||''}" onclick="closeSheet();pend()">${label}</button><button class="btn o" onclick="closeSheet()">Raho / Cancel</button></div>`)}
+
+/* ---- ledger engine: append-only, money in paise ---- */
+function eff(e){if(e.type==='udhaar')return e.amt;if(e.type==='payment')return -e.amt;const o=D.led.find(x=>x.id===e.rev);return o?-eff(o):0}
+const revd=()=>new Set(D.led.filter(e=>e.type==='reversal').map(e=>e.rev));
+function account(cid){
+  const R=revd(),act=D.led.filter(e=>e.c===cid&&e.type!=='reversal'&&!R.has(e.id));
+  let paid=act.filter(e=>e.type==='payment').reduce((a,e)=>a+e.amt,0);
+  const ud=act.filter(e=>e.type==='udhaar').sort((a,b)=>a.date<b.date?-1:1).map(u=>{const t=Math.min(paid,u.amt);paid-=t;return{...u,rem:u.amt-t}});
+  const total=ud.reduce((a,u)=>a+u.amt,0),got=act.filter(e=>e.type==='payment').reduce((a,e)=>a+e.amt,0);
+  return{ud,total,paid:got,bal:total-got}
+}
+function status(u){if(u.rem<=0)return['Paid','ok'];const t=ymd();if(u.due<t)return['Overdue','bad'];if(u.due===t)return['Aaj due','warn'];return['Baaki','']}
+const cust=id=>D.custs.find(c=>c.id===id);
+const pillH=(s)=>`<span class="pill ${s[1]}">${s[0]}</span>`;
+
+/* ---- navigation ---- */
+function go(v,cid){S.v=v;S.cid=cid||null;render();window.scrollTo(0,0)}
+function render(){
+  if(S.auth==='loading'||(S.auth==='in'&&!S.loaded)){$('#app').innerHTML='<div style="text-align:center;margin-top:30vh"><h1 class="ok">SmartKhata</h1><p class="mut">Load ho raha hai…</p></div>';return}
+  if(S.auth==='recover'){$('#app').innerHTML=recoverView();return}
+  if(S.auth!=='in'){$('#app').innerHTML=authView();return}
+  if(S.err){$('#app').innerHTML=`<div class="card" style="margin-top:20vh;text-align:center"><h3>Data load nahi hua</h3><p class="mut">${esc(S.err)}</p><button class="btn" onclick="S.err=null;S.loaded=false;render();loadAll()">Dobara try karein</button></div>`;return}
+  if(!D.shop){$('#app').innerHTML=onboard();return}
+  const V={home:home,cust:custList,prof:profile,ledger:ledger,remind:remind}[S.v]();
+  const n=(k,i,l)=>`<button class="${(S.v===k||(k==='cust'&&S.v==='prof'))?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`;
+  $('#app').innerHTML=V+`<nav class="noprint"><div>${n('home','🏠','Home')}${n('cust','👥','Grahak')}<button class="plus" onclick="udhaarForm()" aria-label="Udhaar jodein"><span>+</span></button>${n('ledger','📒','Hisaab')}${n('remind','💬','Yaad')}</div></nav>`;
+}
+
+/* ---- onboarding ---- */
+function onboard(){return`<div class="top"><h1 class="ok">SmartKhata</h1></div><div class="card"><h2 style="margin-top:0">Apni dukaan register karein</h2><p class="mut">Shop Registration · Ek baar bharna hai.</p>
+<label>Dukaan ka naam (Shop Name)<input id="sn"></label><label>Malik ka naam (Owner)<input id="on"></label>
+<label>Mobile Number<input id="mb" inputmode="numeric" maxlength="10"></label><label>Email<input id="em" type="email" value="${esc(S.email)}"></label>
+<label>Category<select id="ct"><option>Kirana Store</option><option>Medical Store</option><option>Hardware Shop</option><option>Clothing Store</option><option>Grocery Shop</option><option>General Store</option><option>Other Retail</option></select></label>
+<label>Pata (Address)<input id="ad"></label><label>Sheher (City)<input id="ci"></label><label>State<input id="st"></label><label>PIN Code<input id="pn" inputmode="numeric" maxlength="6"></label>
+<div id="er" class="err"></div><button class="btn" style="width:100%;margin-top:16px" onclick="regShop()">Dukaan register karein</button></div>`}
+async function regShop(){
+  if(busy)return;const v=i=>$('#'+i).value.trim(),e=[];
+  if(!v('sn'))e.push('Dukaan ka naam likhein');if(!v('on'))e.push('Malik ka naam likhein');
+  if(!/^[6-9]\d{9}$/.test(v('mb')))e.push('Sahi 10 digit mobile number daalein');
+  if(!/^\S+@\S+\.\S+$/.test(v('em')))e.push('Sahi email daalein');
+  if(!v('ci')||!v('st')||!v('ad'))e.push('Pata, sheher aur state bharein');
+  if(!/^\d{6}$/.test(v('pn')))e.push('6 digit PIN code daalein');
+  if(e.length){$('#er').innerHTML=e.map(esc).join('<br>');return}
+  busy=true;const r=await sb.rpc('create_shop',{p_name:v('sn'),p_owner:v('on'),p_mobile:v('mb'),p_email:v('em'),p_category:$('#ct').value,p_address:v('ad'),p_city:v('ci'),p_state:v('st'),p_pin:v('pn')});busy=false;
+  if(r.error)return $('#er').textContent=r.error.message;
+  toast('Dukaan register ho gayi');S.loaded=false;render();loadAll();
+}
+
+/* ---- home ---- */
+function home(){
+  const t=ymd(),wk=addDays(7);let tU=0,tP=0,out=0,ov=0,td=0,tdn=new Set(),up=0,dueList=[];
+  D.custs.forEach(c=>{const a=account(c.id);tU+=a.total;tP+=a.paid;out+=a.bal;a.ud.forEach(u=>{if(u.rem<=0)return;if(u.due<t)ov+=u.rem;else if(u.due===t){td+=u.rem;tdn.add(c.id)}else if(u.due<=wk)up+=u.rem;if(u.due<=wk)dueList.push({c,u})})});
+  const R=revd(),act=D.led.filter(e=>e.type!=='reversal'&&!R.has(e.id));
+  const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(ymd(d).slice(0,7))}
+  const mu=ms.map(m=>act.filter(e=>e.type==='udhaar'&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0)),mp=ms.map(m=>act.filter(e=>e.type==='payment'&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0));
+  const mx=Math.max(1,...mu,...mp),mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const recent=[...D.led].reverse().slice(0,5);
+  dueList.sort((a,b)=>a.u.due<b.u.due?-1:1);
+  const empty=!D.custs.length;
+  return`<div class="top"><div><h1>Namaste, ${esc(D.shop.owner)} 🙏</h1><div class="mut">${esc(D.shop.name)} · ID ${esc(D.shop.id)}</div></div><button class="btn o sm" onclick="logout()">Logout</button></div>
+<div class="grid"><div class="card stat hero"><span class="mut">Baaki Hisaab (Outstanding)</span><b>${inr(out)}</b></div>
+<div class="card stat"><span class="mut">Total Udhaar</span><b>${inr(tU)}</b></div><div class="card stat"><span class="mut">Mila (Received)</span><b class="ok">${inr(tP)}</b></div>
+<div class="card stat"><span class="mut">Overdue</span><b class="bad">${inr(ov)}</b></div><div class="card stat"><span class="mut">Aaj due (${tdn.size})</span><b class="warn">${inr(td)}</b></div>
+<div class="card stat"><span class="mut">Agle 7 din</span><b>${inr(up)}</b></div><div class="card stat"><span class="mut">Total Grahak</span><b>${D.custs.length}</b></div></div>
+<h2>Jaldi karein (Quick Actions)</h2><div class="qa"><button onclick="custForm()"><span>👤</span>Grahak</button><button onclick="udhaarForm()"><span>🧾</span>Udhaar</button><button onclick="payForm()"><span>💰</span>Payment</button><button onclick="go('ledger')"><span>📒</span>Ledger</button></div>
+${empty?`<div class="card" style="margin-top:16px;text-align:center"><h3>Abhi koi grahak nahi hai</h3><p class="mut">Pehla grahak jodein, phir udhaar likhein.</p><button class="btn" onclick="custForm()">Grahak jodein</button></div>`:`
+<h2>Mahine ka hisaab (6 mahine)</h2><div class="card"><div class="mut"><span class="bad">■</span> Udhaar &nbsp; <span class="ok">■</span> Collection</div><div class="bars">${ms.map((m,i)=>`<div><div class="p"><i style="height:${mu[i]/mx*100}%;background:var(--red)"></i><i style="height:${mp[i]/mx*100}%;background:var(--g)"></i></div>${mn[+m.slice(5)-1]}</div>`).join('')}</div></div>
+<h2>Upcoming payments</h2><div class="card">${dueList.length?dueList.slice(0,5).map(x=>`<div class="row" onclick="go('prof','${x.c.id}')"><div><b>${esc(x.c.name)}</b><span class="mut">Due ${fmt(x.u.due)}</span></div><div style="text-align:right"><b>${inr(x.u.rem)}</b>${pillH(status(x.u))}</div></div>`).join(''):'<div class="mut">Agle 7 din mein koi due nahi.</div>'}</div>
+<h2>Recent transactions</h2><div class="card">${recent.length?recent.map(e=>{const c=cust(e.c);return`<div class="row"><div><b>${esc(c?c.name:'')}</b><span class="mut">${fmt(e.date)} · ${e.type==='udhaar'?'Udhaar':e.type==='payment'?'Payment':'Reversal'}</span></div><b class="${eff(e)>0?'bad':'ok'}">${eff(e)>0?'+':'−'}${inr(Math.abs(eff(e)))}</b></div>`}).join(''):'<div class="mut">Abhi koi entry nahi.</div>'}</div>`}`;
+}
+
+/* ---- customers ---- */
+function custList(){
+  const q=S.q.toLowerCase(),L=D.custs.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q));
+  return`<div class="top"><h1>Grahak (Customers)</h1><button class="btn sm" onclick="custForm()">+ Naya</button></div><input placeholder="Naam ya number khojein" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=document.querySelector('input');i.focus();i.setSelectionRange(99,99)">
+<div class="card" style="margin-top:12px">${L.length?L.map(c=>{const a=account(c.id),od=a.ud.some(u=>u.rem>0&&u.due<ymd());return`<div class="row" onclick="go('prof','${c.id}')"><div><b>${esc(c.name)}</b><span class="mut">${esc(c.code)} · ${esc(c.phone)}</span></div><div style="text-align:right"><b class="${a.bal>0?'bad':'ok'}">${inr(a.bal)}</b>${od?'<span class="pill bad">Overdue</span>':''}</div></div>`}).join(''):`<div style="text-align:center"><h3>${D.custs.length?'Koi grahak nahi mila':'Abhi koi grahak nahi'}</h3><p class="mut">${D.custs.length?'Dusra naam try karein.':'Apna pehla grahak jodein.'}</p></div>`}</div>`}
+function custForm(id){
+  const c=id?cust(id):{name:'',phone:'',addr:'',consent:false};
+  sheet(`<h3>${id?'Grahak edit karein':'Naya grahak'}</h3><label>Naam<input id="cn" value="${esc(c.name)}"></label><label>WhatsApp Number<input id="cp" inputmode="numeric" maxlength="10" value="${esc(c.phone)}"></label><label>Pata (Address)<input id="ca" value="${esc(c.addr)}"></label>
+<label class="c"><input type="checkbox" id="cc" ${c.consent?'checked':''}><span>Grahak ne WhatsApp reminder ke liye sahmati (consent) di hai</span></label><div id="er" class="err"></div>
+<button class="btn" style="width:100%;margin-top:14px" onclick="saveCust('${id||''}')">Save karein</button>`)}
+async function saveCust(id){
+  if(busy)return;const n=$('#cn').value.trim(),p=$('#cp').value.trim();
+  if(!n)return $('#er').textContent='Naam likhein';
+  if(!/^[6-9]\d{9}$/.test(p))return $('#er').textContent='Sahi 10 digit number daalein';
+  if(D.custs.some(c=>c.phone===p&&c.id!==id))return $('#er').textContent='Ye number pehle se jura hai';
+  busy=true;const d={name:n,phone:p,address:$('#ca').value.trim()||null,whatsapp_consent:$('#cc').checked};
+  const r=id?await sb.from('customers').update(d).eq('id',id):await sb.from('customers').insert(d);busy=false;
+  if(r.error)return $('#er').textContent=r.error.code==='23505'?'Ye number pehle se jura hai':r.error.message;
+  closeSheet();toast('Grahak save ho gaya');await loadAll()}
+function delCust(id){
+  if(D.led.some(e=>e.c===id))return toast('Entries wale grahak ko delete nahi kar sakte');
+  ask('Is grahak ko delete karein?','Delete',async()=>{const r=await sb.from('customers').delete().eq('id',id);if(r.error)return toast(r.error.message);toast('Delete ho gaya');S.v='cust';await loadAll()},'r')}
+
+const waLink=(c,msg)=>`https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}`;
+const remMsg=(c,amt,due)=>`Namaste ${c.name},\n\nAapka ${inr(amt)} ka payment ${D.shop.name} mein pending hai.\n\nDue Date: ${fmt(due)}\n\nKripya apna payment samay par kar dein.\n\nDhanyavaad!`;
+
+function profile(){
+  const c=cust(S.cid);if(!c){S.v='cust';return custList()}
+  const a=account(c.id),R=revd(),L=D.led.filter(e=>e.c===c.id).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+  const next=a.ud.find(u=>u.rem>0);
+  const summary=`${D.shop.name} – ${c.name} ka hisaab\nTotal udhaar: ${inr(a.total)}\nMila: ${inr(a.paid)}\nBaaki: ${inr(a.bal)}`;
+  return`<div class="top"><button class="btn o sm" onclick="go('cust')">← Wapas</button><span class="mut">${esc(c.code)}</span></div>
+<h1>${esc(c.name)}</h1><div class="mut">${esc(c.phone)}${c.addr?' · '+esc(c.addr):''}</div>
+<div class="grid" style="margin-top:12px"><div class="card stat"><span class="mut">Total Purchased</span><b>${inr(a.total)}</b></div><div class="card stat"><span class="mut">Total Paid</span><b class="ok">${inr(a.paid)}</b></div><div class="card stat hero"><span class="mut">Outstanding Balance</span><b>${inr(a.bal)}</b></div></div>
+<div class="tools"><button class="btn sm" onclick="udhaarForm('${c.id}')">+ Udhaar</button><button class="btn sm" onclick="payForm('${c.id}')">+ Payment</button>
+${a.bal>0&&c.consent&&next?`<a class="btn sm o" target="_blank" rel="noopener" href="${waLink(c,remMsg(c,a.bal,next.due))}">💬 Reminder</a>`:''}
+<a class="btn sm o" target="_blank" rel="noopener" href="${waLink(c,summary)}">📤 Ledger share</a><button class="btn sm o" onclick="custForm('${c.id}')">Edit</button><button class="btn sm o" onclick="delCust('${c.id}')">Delete</button></div>
+${a.bal>0&&!c.consent?'<div class="mut">Reminder ke liye pehle Edit mein sahmati (consent) lein.</div>':''}
+<h2>Udhaar ki sthiti</h2><div class="card">${a.ud.length?a.ud.map(u=>`<div class="row"><div><b>${esc(u.items.map(i=>i.n).join(', '))}</b><span class="mut">${fmt(u.date)} · Due ${fmt(u.due)}</span></div><div style="text-align:right"><b>${inr(u.rem)} <span class="mut">/ ${inr(u.amt)}</span></b>${pillH(status(u))}</div></div>`).join(''):'<div class="mut">Abhi koi udhaar nahi.</div>'}</div>
+<h2>Khata (poori history)</h2><div class="card book">${L.length?L.map(e=>{const x=R.has(e.id);return`<div class="row ${x?'x':''}"><div>${fmt(e.date)} · ${e.type==='udhaar'?esc(e.items.map(i=>i.n).join(', ')):e.type==='payment'?'Payment ('+esc(e.method)+')':'Reversal'}</div><div><b class="${eff(e)>0?'bad':'ok'}">${eff(e)>0?'+':'−'}${inr(Math.abs(eff(e)))}</b> ${e.type!=='reversal'&&!x?`<button class="btn sm o" style="line-height:1.2;padding:2px 8px" onclick="rev('${e.id}')">Undo</button>`:''}</div></div>`}).join(''):'<div class="mut" style="line-height:34px">Khata khali hai.</div>'}</div>`}
+function rev(id){ask('Ye entry reverse karein? Purani entry mitegi nahi, ek reversal entry judegi.','Haan, reverse karein',async()=>{const r=await sb.rpc('reverse_entry',{p_entry:id,p_note:null});if(r.error)return toast(r.error.message);toast('Reverse ho gaya');await loadAll()},'r')}
+
+/* ---- udhaar ---- */
+function custOpts(sel){return D.custs.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)} (${esc(c.phone)})</option>`).join('')}
+function noCust(){sheet('<h3>Pehle grahak jodein</h3><p class="mut">Udhaar ya payment likhne ke liye grahak chahiye.</p><button class="btn" onclick="custForm()">Grahak jodein</button>')}
+function udhaarForm(cid){
+  if(!D.custs.length)return noCust();S.key=uid();
+  sheet(`<h3>Naya udhaar (Add Udhaar)</h3><label>Grahak<select id="uc">${custOpts(cid)}</select></label><label>Samaan (Product · Qty · ₹ Rate)</label><div id="its"></div>
+<button class="btn o sm" style="margin-top:8px" onclick="addItem()">+ Aur samaan</button><div style="font-size:20px;font-weight:700;margin-top:12px">Kul: <span id="tt">₹0</span></div>
+<div class="grid"><label>Kharid tareekh<input type="date" id="ud" value="${ymd()}"></label><label>Due tareekh<input type="date" id="uu" value="${addDays(15)}"></label></div>
+<label>Note<input id="un"></label><div id="er" class="err"></div><button class="btn" id="sv" style="width:100%;margin-top:14px" onclick="saveUdhaar()">Udhaar save karein</button>`);addItem()}
+function addItem(){const d=document.createElement('div');d.className='item';d.style.marginTop='6px';d.innerHTML='<input placeholder="Samaan" class="in"><input placeholder="Qty" inputmode="decimal" class="iq" value="1" oninput="calc()"><input placeholder="₹" inputmode="decimal" class="ip" oninput="calc()">';$('#its').appendChild(d)}
+function rows(){return[...document.querySelectorAll('#its .item')].map(r=>({n:r.querySelector('.in').value.trim(),q:parseFloat(r.querySelector('.iq').value),p:paise(r.querySelector('.ip').value)}))}
+function calc(){$('#tt').textContent=inr(rows().reduce((a,r)=>a+(r.q>0&&r.p>0?Math.round(r.q*r.p):0),0))}
+async function saveUdhaar(){
+  if(busy)return;const rs=rows().filter(r=>r.n||r.p>0||r.q!==1);
+  if(!rs.length||rs.some(r=>!r.n||!(r.q>0)||!(r.p>0)))return $('#er').textContent='Har samaan ka naam, qty aur rate sahi bharein';
+  const d=$('#ud').value,du=$('#uu').value;if(!d||!du)return $('#er').textContent='Tareekh chunein';if(du<d)return $('#er').textContent='Due date kharid se pehle nahi ho sakti';
+  busy=true;$('#sv').disabled=true;
+  const r=await sb.rpc('add_udhaar',{p_customer:$('#uc').value,p_date:d,p_due:du,p_items:rs.map(x=>({name:x.n,qty:x.q,price_paise:x.p})),p_note:$('#un').value.trim()||null,p_key:S.key});
+  busy=false;if($('#sv'))$('#sv').disabled=false;
+  if(r.error)return $('#er').textContent=r.error.message;
+  closeSheet();toast('Udhaar save ho gaya');await loadAll()}
+
+/* ---- payment ---- */
+function payForm(cid){
+  if(!D.custs.length)return noCust();S.key=uid();
+  sheet(`<h3>Payment darj karein</h3><label>Grahak<select id="pc" onchange="payBal()">${custOpts(cid)}</select></label><div class="mut" id="pb"></div>
+<label>Raashi (₹)<input id="pa" inputmode="decimal"></label><button class="btn o sm" style="margin-top:6px" onclick="$('#pa').value=account($('#pc').value).bal/100">Poora baaki</button>
+<div class="grid"><label>Tareekh<input type="date" id="pd" value="${ymd()}"></label><label>Tarika<select id="pm"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option><option>Other</option></select></label></div>
+<label>Reference / UTR (optional)<input id="pr"></label><label>Note<input id="pn2"></label><div id="er" class="err"></div><button class="btn" style="width:100%;margin-top:14px" onclick="savePay()">Payment save karein</button>`);payBal()}
+function payBal(){$('#pb').textContent='Baaki: '+inr(account($('#pc').value).bal)}
+async function savePay(){
+  if(busy)return;const c=$('#pc').value,a=paise($('#pa').value),bal=account(c).bal;
+  if(!(a>0))return $('#er').textContent='Sahi raashi daalein';if(a>bal)return $('#er').textContent='Raashi baaki ('+inr(bal)+') se zyada nahi ho sakti';
+  if(!$('#pd').value)return $('#er').textContent='Tareekh chunein';busy=true;
+  const r=await sb.rpc('record_payment',{p_customer:c,p_date:$('#pd').value,p_amount:a,p_method:$('#pm').value,p_ref:$('#pr').value.trim()||null,p_note:$('#pn2').value.trim()||null,p_key:S.key});
+  busy=false;if(r.error)return $('#er').textContent=r.error.message;
+  closeSheet();toast('Payment save ho gayi');await loadAll()}
+
+/* ---- ledger ---- */
+function ledger(){
+  const now=new Date(),t=ymd();let f='0000',to='9999';
+  if(S.rng==='today')f=to=t;else if(S.rng==='7')f=addDays(-6),to=t;
+  else if(S.rng==='month'){f=t.slice(0,8)+'01';to=t.slice(0,8)+'31'}
+  else if(S.rng==='prev'){const d=new Date(now.getFullYear(),now.getMonth()-1,1);f=ymd(d).slice(0,8)+'01';to=ymd(d).slice(0,8)+'31'}
+  else if(S.rng==='custom'){f=S.f||'0000';to=S.to||'9999'}
+  const R=revd(),L=D.led.filter(e=>e.type!=='reversal'&&!R.has(e.id)&&e.date>=f&&e.date<=to&&(!S.lc||e.c===S.lc)).sort((a,b)=>a.date<b.date?-1:1);
+  const tu=L.filter(e=>e.type==='udhaar').reduce((a,e)=>a+e.amt,0),tp=L.filter(e=>e.type==='payment').reduce((a,e)=>a+e.amt,0);
+  let ov=0,ob=0;(S.lc?[cust(S.lc)]:D.custs).forEach(c=>{if(!c)return;const a=account(c.id);ob+=a.bal;a.ud.forEach(u=>{if(u.rem>0&&u.due<t)ov+=u.rem})});
+  const ch=(k,l)=>`<button class="${S.rng===k?'on':''}" onclick="S.rng='${k}';render()">${l}</button>`;
+  return`<div class="top"><h1>Hisaab (Ledger)</h1><button class="btn sm noprint" onclick="window.print()">🖨 Print</button></div>
+<div class="noprint"><select onchange="S.lc=this.value;render()"><option value="">Saare grahak</option>${D.custs.map(c=>`<option value="${c.id}" ${S.lc===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+<div class="chips">${ch('today','Aaj')}${ch('7','7 din')}${ch('month','Is mahine')}${ch('prev','Pichhla mahina')}${ch('custom','Custom')}${ch('all','Sab')}</div>
+${S.rng==='custom'?`<div class="grid"><input type="date" value="${S.f||''}" onchange="S.f=this.value;render()"><input type="date" value="${S.to||''}" onchange="S.to=this.value;render()"></div>`:''}</div>
+<div class="mut">${esc(D.shop.name)} · ${esc(D.shop.addr)}, ${esc(D.shop.city)} · Generated ${fmt(t)}</div>
+<div class="grid" style="margin:10px 0"><div class="card stat"><span class="mut">Credit sales</span><b>${inr(tu)}</b></div><div class="card stat"><span class="mut">Payments</span><b class="ok">${inr(tp)}</b></div><div class="card stat"><span class="mut">Outstanding</span><b>${inr(ob)}</b></div><div class="card stat"><span class="mut">Overdue</span><b class="bad">${inr(ov)}</b></div></div>
+<div class="card tw">${L.length?`<table><tr><th>Date</th><th>Grahak / Details</th><th class="n">Udhaar</th><th class="n">Mila</th></tr>${L.map(e=>{const c=cust(e.c);return`<tr><td>${fmt(e.date)}</td><td><b>${esc(c?c.name:'')}</b><br><span class="mut">${e.type==='udhaar'?esc(e.items.map(i=>i.n+' ×'+i.q).join(', '))+' · due '+fmt(e.due):'Payment · '+esc(e.method)}</span></td><td class="n">${e.type==='udhaar'?inr(e.amt):''}</td><td class="n ok">${e.type==='payment'?inr(e.amt):''}</td></tr>`}).join('')}</table>`:'<div style="text-align:center"><h3>Is samay mein koi entry nahi</h3><p class="mut">Dusri tareekh chunein ya udhaar jodein.</p></div>'}</div>`}
+
+/* ---- reminders ---- */
+function remind(){
+  const t=ymd(),L=[];D.custs.forEach(c=>{const a=account(c.id),u=a.ud.find(x=>x.rem>0);if(u)L.push({c,a,u})});
+  L.sort((x,y)=>x.u.due<y.u.due?-1:1);
+  const tdy=L.filter(x=>x.u.due===t),tot=tdy.reduce((s,x)=>s+x.u.rem,0);
+  return`<div class="top"><h1>Yaad dilao (Reminders)</h1></div>
+<div class="card" style="background:var(--tint)"><b>Aaj ${tdy.length} grahak ka payment due hai</b><div class="mut">Kul ${inr(tot)}. Neeche se WhatsApp reminder bhejein.</div></div>
+<h2>Baaki wale grahak</h2><div class="card">${L.length?L.map(x=>`<div class="row"><div><b>${esc(x.c.name)}</b><span class="mut">Due ${fmt(x.u.due)} · ${inr(x.a.bal)} ${pillH(status(x.u))}</span></div>${x.c.consent?`<a class="btn sm" target="_blank" rel="noopener" href="${waLink(x.c,remMsg(x.c,x.a.bal,x.u.due))}">💬 Bhejein</a>`:`<button class="btn sm o" onclick="custForm('${x.c.id}')">Consent lein</button>`}</div>`).join(''):'<div style="text-align:center"><h3>Koi payment baaki nahi 🎉</h3><p class="mut">Jab udhaar judega, yahan dikhega.</p></div>'}</div>
+<p class="mut">WhatsApp khulega aur message pehle se likha hoga; bhejne ke liye aapko send dabana hoga. Automatic reminders server jodne ke baad (Phase 7) chalu honge.</p>`}
+
+/* ---- auth + data load ---- */
+function authView(){const m=S.mode,t={login:'Login',signup:'Naya account',forgot:'Password bhool gaye?'}[m];
+return`<div class="top"><h1 class="ok">SmartKhata</h1></div><div class="card"><h2 style="margin-top:0">${t}</h2><p class="mut">Digital Udhaar & Khata – aapki dukaan ka hisaab.</p>
+<label>Email<input id="ae" type="email" autocomplete="email"></label>${m!=='forgot'?`<label>Password (kam se kam 8 akshar)<input id="ap" type="password" autocomplete="${m==='login'?'current-password':'new-password'}"></label>`:''}
+<div id="er" class="err"></div><div id="ok" class="ok" style="font-size:14px;margin-top:6px"></div>
+<button class="btn" id="ab" style="width:100%;margin-top:14px" onclick="doAuth()">${{login:'Login karein',signup:'Account banayein',forgot:'Reset link bhejein'}[m]}</button>
+<div class="tools" style="margin-top:12px">${m!=='login'?`<button class="btn o sm" onclick="S.mode='login';render()">Login</button>`:''}${m!=='signup'?`<button class="btn o sm" onclick="S.mode='signup';render()">Naya account</button>`:''}${m==='login'?`<button class="btn o sm" onclick="S.mode='forgot';render()">Password bhool gaye?</button>`:''}</div></div>`}
+async function doAuth(){
+  if(busy)return;const e=$('#ae').value.trim(),p=$('#ap')?$('#ap').value:'',m=S.mode;$('#er').textContent='';$('#ok').textContent='';
+  if(!/^\S+@\S+\.\S+$/.test(e))return $('#er').textContent='Sahi email daalein';
+  if(m!=='forgot'&&p.length<8)return $('#er').textContent='Password kam se kam 8 akshar ka rakhein';
+  busy=true;$('#ab').disabled=true;const back=location.href.split('#')[0].split('?')[0];let r;
+  if(m==='login')r=await sb.auth.signInWithPassword({email:e,password:p});
+  else if(m==='signup')r=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:back}});
+  else r=await sb.auth.resetPasswordForEmail(e,{redirectTo:back});
+  busy=false;const b=$('#ab');if(b)b.disabled=false;
+  if(r.error)return $('#er').textContent=r.error.message;
+  if(m==='signup'&&!r.data.session)$('#ok').textContent='Verification email bhej diya. Email ka link dabayein, phir login karein.';
+  if(m==='forgot')$('#ok').textContent='Password reset link email par bhej diya.';
+}
+function recoverView(){return`<div class="top"><h1 class="ok">SmartKhata</h1></div><div class="card"><h2 style="margin-top:0">Naya password set karein</h2><label>Naya password<input id="np" type="password" autocomplete="new-password"></label><div id="er" class="err"></div><button class="btn" style="width:100%;margin-top:14px" onclick="doRecover()">Password badlein</button></div>`}
+async function doRecover(){const p=$('#np').value;if(p.length<8)return $('#er').textContent='Password kam se kam 8 akshar ka rakhein';const r=await sb.auth.updateUser({password:p});if(r.error)return $('#er').textContent=r.error.message;toast('Password badal gaya');S.auth='in';S.loaded=false;render();loadAll()}
+async function logout(){await sb.auth.signOut()}
+async function loadAll(){
+  try{
+    const q=(t,c)=>sb.from(t).select(c||'*');
+    const R=await Promise.all([q('shops').limit(1),q('customers').order('created_at'),q('ledger_entries').order('entry_date').order('created_at'),q('udhaar_transactions','*, udhaar_items(*)'),q('payments')]);
+    const bad=R.find(x=>x.error);if(bad)throw bad.error;
+    const[a,b,c,d,e]=R,s=a.data[0];
+    D.shop=s?{id:s.shop_code,name:s.name,owner:s.owner_name,mobile:s.mobile,email:s.email,cat:s.category,addr:s.address,city:s.city,state:s.state,pin:s.pin_code}:null;
+    D.custs=b.data.map(x=>({id:x.id,code:x.code,name:x.name,phone:x.phone,addr:x.address||'',consent:x.whatsapp_consent,consentAt:x.consent_at}));
+    const tx=Object.fromEntries(d.data.map(x=>[x.id,x])),py=Object.fromEntries(e.data.map(x=>[x.id,x]));
+    D.led=c.data.map(x=>{const o={id:x.id,type:x.entry_type,c:x.customer_id,date:x.entry_date,note:x.note||''};
+      if(x.entry_type==='udhaar'){const t=tx[x.transaction_id];o.amt=x.amount_paise;o.due=t.due_date;o.items=t.udhaar_items.map(i=>({n:i.name,q:+i.qty,p:+i.unit_price_paise}));o.note=t.note||''}
+      else if(x.entry_type==='payment'){const p=py[x.payment_id];o.amt=-x.amount_paise;o.method=p.method;o.ref=p.reference||''}
+      else o.rev=x.reverses_entry_id;return o});
+    S.err=null;
+  }catch(err){S.err=err.message||'Network error'}
+  S.loaded=true;render();
+}
+sb.auth.onAuthStateChange((ev,ses)=>{
+  if(ev==='PASSWORD_RECOVERY'){S.auth='recover';render();return}
+  if(ses){S.email=ses.user.email||'';if(S.auth!=='in'&&S.auth!=='recover'){S.auth='in';S.loaded=false;render();setTimeout(loadAll,0)}}
+  else{S.auth='out';D={shop:null,custs:[],led:[]};S.loaded=false;S.v='home';render()}
+});
+render();
+</script>
+</body>
+</html>
