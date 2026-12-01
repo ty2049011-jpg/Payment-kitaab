@@ -60,7 +60,7 @@ nav .plus{flex:0 0 64px}nav .plus span{background:var(--g);color:#fff;width:54px
 .chips{display:flex;gap:6px;overflow:auto;margin:8px 0}.chips button{font:inherit;font-size:13px;white-space:nowrap;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 12px}.chips button.on{background:var(--g);border-color:var(--g);color:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tw{overflow-x:auto}
-.hero{padding:22px 4px 6px;text-align:center;background:radial-gradient(120% 70% at 50% 0,var(--tint),transparent 70%)}
+.hero{padding:22px 4px 6px;text-align:center;background:linear-gradient(var(--tint),transparent);border-radius:20px}
 .hero h1{font-size:clamp(28px,7.5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:14px 0 10px}
 .hero p{color:var(--mut);max-width:520px;margin:0 auto 18px;font-size:17px}
 .eyebrow{display:inline-block;background:var(--tint);color:var(--g);font-weight:600;font-size:13px;padding:5px 12px;border-radius:99px;border:1px solid var(--line)}
@@ -309,7 +309,7 @@ function authErr(e){const m=(e.message||'').toLowerCase(),c=e.code||'';
   return e.message||'Kuch gadbad ho gayi. Dobara try karein.'}
 function authView(){const m=S.mode,t={login:'Login',signup:'Naya account',forgot:'Password bhool gaye?'}[m];
 const pw=(id,l,ac)=>`<label>${l}<div style="position:relative"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" style="padding-right:84px"><button type="button" class="btn o sm" style="position:absolute;right:5px;top:9px;padding:3px 10px" onclick="togglePw()">Dikhayein</button></div></label>`;
-return`<div class="top"><h1 class="ok">SmartKhata</h1><button class="btn o sm" onclick="S.page='landing';render()">← Wapas</button></div><div class="card"><h2 style="margin-top:0">${t}</h2>${m!=='forgot'?googleBtn()+'<div class="or">ya</div>':''}<p class="mut">Digital Udhaar & Khata – aapki dukaan ka hisaab.</p>
+return`<div class="top"><h1 class="ok">SmartKhata</h1><button class="btn o sm" onclick="S.page='landing';render()">← Wapas</button></div><div class="card"><h2 style="margin-top:0">${t}</h2>${m!=='forgot'&&S.g?googleBtn()+'<div class="or">ya</div>':''}<p class="mut">Digital Udhaar & Khata – aapki dukaan ka hisaab.</p>
 <label>Email<input id="ae" type="email" autocomplete="email" autocapitalize="none" inputmode="email"></label>
 ${m!=='forgot'?pw('ap',m==='signup'?'Password (kam se kam 8 akshar)':'Password',m==='login'?'current-password':'new-password'):''}
 ${m==='signup'?pw('ap2','Password dobara likhein','new-password'):''}
@@ -360,7 +360,8 @@ async function loadAll(){
 }
 /* ---- landing page + Google sign-in ---- */
 const gIcon='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-const googleBtn=()=>`<button class="gbtn" onclick="googleLogin()">${gIcon}<span>Google se continue karein</span></button>`;
+const googleBtn=()=>!S.g?'':`<button class="gbtn" onclick="googleLogin()">${gIcon}<span>Google se continue karein</span></button>`;
+async function checkGoogle(){try{const q=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}),j=await q.json();S.g=!!(j&&j.external&&j.external.google);if(S.auth==='out')render()}catch(e){}}
 async function googleLogin(){
   try{const q=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}),j=await q.json();
     if(!(j&&j.external&&j.external.google)){toast('Google login abhi chalu nahi hai. Email se login karein.',5000);return}}catch(e){}
@@ -370,7 +371,7 @@ function landing(){
   const F=[['👥','Grahak ka khata','Har grahak ka alag udhaar, payment aur poori history.'],['🧾','Udhaar entry','Ek entry mein kai samaan, due date ke saath.'],['💰','Payment tracking','Poora ya partial payment; balance apne aap update.'],['💬','WhatsApp reminder','Pehle se likha message, ek tap mein grahak ko bhejein.'],['📒','Hisaab aur print','Date filter ke saath mahine ka hisaab, print ke liye taiyaar.'],['🔒','Surakshit data','Har dukaan ka data alag. Payment records mitaye nahi jaate, sirf reverse hote hain.']];
   const St=[['Dukaan register karein','Naam, pata aur mobile number – bas ek minute.'],['Grahak jodein','Naam aur WhatsApp number likhein.'],['Udhaar likhein','Samaan, rate aur due date ke saath.'],['Payment lein aur hisaab dekhein','Poora ya partial payment darj karein, balance apne aap update.']];
   const cta=`<div class="cta">${googleBtn()}<button class="btn" onclick="goAuth('signup')">Free account banayein</button><button class="btn o" onclick="goAuth('login')">Login karein</button></div>`;
-  return`<div class="top"><h1 class="ok">SmartKhata</h1><button class="btn o sm" onclick="goAuth('login')">Login</button></div>
+  return`<div class="top"><h1 class="ok">SmartKhata</h1><div style="display:flex;gap:6px"><button class="btn o sm" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button><button class="btn o sm" onclick="goAuth('login')">Login</button></div></div>
 <div class="hero"><span class="eyebrow">Bharat ki dukaanon ke liye</span><h1>Udhaar ka hisaab, ab bilkul saaf.</h1><p>Grahak ka udhaar, payment aur due date ek hi jagah. WhatsApp par reminder bhejein aur hisaab hamesha taiyaar rakhein.</p>${cta}<div class="mut" style="margin-top:12px">Email se turant shuru karein · Har dukaan ka data alag</div>
 <div class="card pv"><div class="mut" style="margin-bottom:4px">Sample preview</div><div class="row"><div><b>Sharma Ji</b><span class="mut">Due 05/12</span></div><b class="bad">₹2,450</b></div><div class="row"><div><b>Gupta Store</b><span class="mut">Due 08/12</span></div><b class="bad">₹980</b></div><span class="pill" style="display:inline-block;margin-top:8px">💬 Reminder bhejein</span></div></div>
 <section class="l"><h2>Ek app, poori dukaan ka hisaab</h2><div class="feat">${F.map(f=>`<div class="card"><span class="i">${f[0]}</span><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('')}</div></section>
@@ -431,13 +432,14 @@ function trNode(root){if(LANG!=='en'||!root)return;const w=document.createTreeWa
   ns.forEach(n=>{if(n.parentNode&&/^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(n.parentNode.nodeName))return;const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
   if(root.querySelectorAll)root.querySelectorAll('[placeholder]').forEach(e=>{const o=e.getAttribute('placeholder'),v=trText(o);if(v!==o)e.setAttribute('placeholder',v)})}
 function setLang(){LANG=LANG==='en'?'hi':'en';try{localStorage.setItem('sk_lang',LANG)}catch(e){}document.documentElement.lang=LANG==='en'?'en':'hi';closeSheet();render()}
-function render(){render0();const a=$('#app');if(a)a.insertAdjacentHTML('afterbegin',`<div class="noprint" style="text-align:right;margin-bottom:6px"><button class="btn o sm" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button></div>`);trNode(a)}
+function render(){render0();const a=$('#app');if(a&&!(S.auth==='out'&&S.page==='landing'))a.insertAdjacentHTML('afterbegin',`<div class="noprint" style="text-align:right;margin-bottom:6px"><button class="btn o sm" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button></div>`);trNode(a)}
 new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(m.type==='characterData')trNode(m.target.parentNode);else m.addedNodes.forEach(n=>trNode(n.nodeType===1?n:n.parentNode))})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev==='PASSWORD_RECOVERY'){S.auth='recover';render();return}
   if(ses){S.email=ses.user.email||'';S.name=(ses.user.user_metadata&&(ses.user.user_metadata.full_name||ses.user.user_metadata.name))||'';if(S.auth!=='in'&&S.auth!=='recover'){S.auth='in';S.loaded=false;render();setTimeout(loadAll,0)}}
   else{S.auth='out';S.page='landing';D={shop:null,custs:[],led:[]};S.loaded=false;S.v='home';render()}
 });
+checkGoogle();
 render();
 </script>
 </body>

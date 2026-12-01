@@ -40,7 +40,7 @@ Multi-tenant udhaar/khata app for small Indian shops. Frontend is a single stati
 - Turn on **Leaked password protection** (Authentication → Providers/Password settings) if your plan supports it.
 
 ## Google sign-in ("Continue with Google")
-The button is built in; it only works after you enable the provider:
+The button is built in and **stays hidden until the Google provider is enabled** in Supabase (the app checks `/auth/v1/settings`). Once you enable it, the button appears automatically:
 1. Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** (Web application).
    - Authorized redirect URI: `https://seqbrvphiymyvidldhxy.supabase.co/auth/v1/callback`
    - Authorized JavaScript origin: your live site (e.g. `https://paymenthisaab.netlify.app`)
