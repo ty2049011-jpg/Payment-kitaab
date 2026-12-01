@@ -105,7 +105,7 @@ const pillH=(s)=>`<span class="pill ${s[1]}">${s[0]}</span>`;
 
 /* ---- navigation ---- */
 function go(v,cid){S.v=v;S.cid=cid||null;render();window.scrollTo(0,0)}
-function render(){
+function render0(){
   if(S.auth==='loading'||(S.auth==='in'&&!S.loaded)){$('#app').innerHTML='<div style="text-align:center;margin-top:30vh"><h1 class="ok">SmartKhata</h1><p class="mut">Load ho raha hai…</p></div>';return}
   if(S.auth==='recover'){$('#app').innerHTML=recoverView();return}
   if(S.auth!=='in'){$('#app').innerHTML=authView();return}
@@ -183,13 +183,15 @@ function delCust(id){
   ask('Is grahak ko delete karein?','Delete',async()=>{const r=await sb.from('customers').delete().eq('id',id);if(r.error)return toast(r.error.message);toast('Delete ho gaya');S.v='cust';await loadAll()},'r')}
 
 const waLink=(c,msg)=>`https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}`;
-const remMsg=(c,amt,due)=>`Namaste ${c.name},\n\nAapka ${inr(amt)} ka payment ${D.shop.name} mein pending hai.\n\nDue Date: ${fmt(due)}\n\nKripya apna payment samay par kar dein.\n\nDhanyavaad!`;
+const isEn=()=>LANG==='en';
+const remMsg=(c,amt,due)=>isEn()?`Hello ${c.name},\n\nYour payment of ${inr(amt)} is pending at ${D.shop.name}.\n\nDue Date: ${fmt(due)}\n\nPlease pay on time.\n\nThank you!`:`Namaste ${c.name},\n\nAapka ${inr(amt)} ka payment ${D.shop.name} mein pending hai.\n\nDue Date: ${fmt(due)}\n\nKripya apna payment samay par kar dein.\n\nDhanyavaad!`;
+const payMsg=(c,e)=>isEn()?`Hello ${c.name},\n\nWe received your payment of ${inr(e.amt)} on ${fmt(e.date)} at ${D.shop.name}.\nRemaining balance: ${inr(e.after)}\n\nThank you!`:`Namaste ${c.name},\n\n${D.shop.name} mein aapka ${inr(e.amt)} ka payment ${fmt(e.date)} ko mil gaya.\nBaaki: ${inr(e.after)}\n\nDhanyavaad!`;
 
 function profile(){
   const c=cust(S.cid);if(!c){S.v='cust';return custList()}
   const a=account(c.id),R=revd(),L=D.led.filter(e=>e.c===c.id).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
   const next=a.ud.find(u=>u.rem>0);
-  const summary=`${D.shop.name} – ${c.name} ka hisaab\nTotal udhaar: ${inr(a.total)}\nMila: ${inr(a.paid)}\nBaaki: ${inr(a.bal)}`;
+  const summary=isEn()?`${D.shop.name} – ${c.name}'s account\nTotal credit: ${inr(a.total)}\nPaid: ${inr(a.paid)}\nBalance: ${inr(a.bal)}`:`${D.shop.name} – ${c.name} ka hisaab\nTotal udhaar: ${inr(a.total)}\nMila: ${inr(a.paid)}\nBaaki: ${inr(a.bal)}`;
   return`<div class="top"><button class="btn o sm" onclick="go('cust')">← Wapas</button><span class="mut">${esc(c.code)}</span></div>
 <h1>${esc(c.name)}</h1><div class="mut">${esc(c.phone)}${c.addr?' · '+esc(c.addr):''}</div>
 <div class="grid" style="margin-top:12px"><div class="card stat"><span class="mut">Total Purchased</span><b>${inr(a.total)}</b></div><div class="card stat"><span class="mut">Total Paid</span><b class="ok">${inr(a.paid)}</b></div><div class="card stat hero"><span class="mut">Outstanding Balance</span><b>${inr(a.bal)}</b></div></div>
@@ -198,8 +200,22 @@ ${a.bal>0&&c.consent&&next?`<a class="btn sm o" target="_blank" rel="noopener" h
 <a class="btn sm o" target="_blank" rel="noopener" href="${waLink(c,summary)}">📤 Ledger share</a><button class="btn sm o" onclick="custForm('${c.id}')">Edit</button><button class="btn sm o" onclick="delCust('${c.id}')">Delete</button></div>
 ${a.bal>0&&!c.consent?'<div class="mut">Reminder ke liye pehle Edit mein sahmati (consent) lein.</div>':''}
 <h2>Udhaar ki sthiti</h2><div class="card">${a.ud.length?a.ud.map(u=>`<div class="row"><div><b>${esc(u.items.map(i=>i.n).join(', '))}</b><span class="mut">${fmt(u.date)} · Due ${fmt(u.due)}</span></div><div style="text-align:right"><b>${inr(u.rem)} <span class="mut">/ ${inr(u.amt)}</span></b>${pillH(status(u))}</div></div>`).join(''):'<div class="mut">Abhi koi udhaar nahi.</div>'}</div>
-<h2>Khata (poori history)</h2><div class="card book">${L.length?L.map(e=>{const x=R.has(e.id);return`<div class="row ${x?'x':''}"><div>${fmt(e.date)} · ${e.type==='udhaar'?esc(e.items.map(i=>i.n).join(', ')):e.type==='payment'?'Payment ('+esc(e.method)+')':'Reversal'}</div><div><b class="${eff(e)>0?'bad':'ok'}">${eff(e)>0?'+':'−'}${inr(Math.abs(eff(e)))}</b> ${e.type!=='reversal'&&!x?`<button class="btn sm o" style="line-height:1.2;padding:2px 8px" onclick="rev('${e.id}')">Undo</button>`:''}</div></div>`}).join(''):'<div class="mut" style="line-height:34px">Khata khali hai.</div>'}</div>`}
+${payHist(c)}<h2>Khata (poori history)</h2><div class="card book">${L.length?L.map(e=>{const x=R.has(e.id);return`<div class="row ${x?'x':''}"><div>${fmt(e.date)} · ${e.type==='udhaar'?esc(e.items.map(i=>i.n).join(', ')):e.type==='payment'?'Payment ('+esc(e.method)+')':'Reversal'}</div><div><b class="${eff(e)>0?'bad':'ok'}">${eff(e)>0?'+':'−'}${inr(Math.abs(eff(e)))}</b> ${e.type!=='reversal'&&!x?`<button class="btn sm o" style="line-height:1.2;padding:2px 8px" onclick="rev('${e.id}')">Undo</button>`:''}</div></div>`}).join(''):'<div class="mut" style="line-height:34px">Khata khali hai.</div>'}</div>`}
 function rev(id){ask('Ye entry reverse karein? Purani entry mitegi nahi, ek reversal entry judegi.','Haan, reverse karein',async()=>{const r=await sb.rpc('reverse_entry',{p_entry:id,p_note:null});if(r.error)return toast(r.error.message);toast('Reverse ho gaya');await loadAll()},'r')}
+
+/* ---- per-customer payment history ---- */
+function payHist(c){
+  const R=revd(),rng=S.pr||'all',t=ymd();let f='0000',to='9999';
+  if(rng==='7'){f=addDays(-6);to=t}
+  else if(rng==='month'){f=t.slice(0,8)+'01';to=t.slice(0,8)+'31'}
+  else if(rng==='prev'){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);f=ymd(d).slice(0,8)+'01';to=ymd(d).slice(0,8)+'31'}
+  let run=0;const all=[];
+  D.led.filter(e=>e.c===c.id&&e.type!=='reversal').forEach(e=>{const x=R.has(e.id);if(!x)run+=eff(e);if(e.type==='payment')all.push({...e,x,after:run})});
+  const L=all.filter(e=>e.date>=f&&e.date<=to).reverse(),tot=L.filter(e=>!e.x).reduce((a,e)=>a+e.amt,0);
+  const ch=(k,l)=>`<button class="${rng===k?'on':''}" onclick="S.pr='${k}';render()">${l}</button>`;
+  return`<h2>Payment History</h2><div class="chips noprint">${ch('all','Sab')}${ch('7','7 din')}${ch('month','Is mahine')}${ch('prev','Pichhla mahina')}</div>
+<div class="card"><div class="row"><span class="mut">Payments mili</span><b class="ok">${inr(tot)}</b></div>${L.length?L.map(e=>`<div class="row" style="${e.x?'opacity:.55':''}"><div><b>${fmt(e.date)} · ${esc(e.method)}</b>${e.ref||e.note?`<span class="mut">${[e.ref?'Ref: '+esc(e.ref):'',esc(e.note)].filter(Boolean).join(' · ')}</span>`:''}<span class="mut">Baad mein baaki: ${inr(e.after)}</span></div>
+<div style="text-align:right"><b class="ok" style="${e.x?'text-decoration:line-through':''}">${inr(e.amt)}</b>${e.x?'<span class="pill bad">Reversed</span>':`<div class="noprint" style="margin-top:4px"><a class="btn sm o" style="padding:3px 9px;font-size:12px" target="_blank" rel="noopener" href="${waLink(c,payMsg(c,e))}">💬 Confirmation bhejein</a> <button class="btn sm o" style="padding:3px 9px;font-size:12px" onclick="rev('${e.id}')">Undo</button></div>`}</div></div>`).join(''):'<div class="mut" style="padding-top:8px">Is samay mein koi payment nahi</div>'}</div>`}
 
 /* ---- udhaar ---- */
 function custOpts(sel){return D.custs.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)} (${esc(c.phone)})</option>`).join('')}
@@ -321,12 +337,56 @@ async function loadAll(){
     const tx=Object.fromEntries(d.data.map(x=>[x.id,x])),py=Object.fromEntries(e.data.map(x=>[x.id,x]));
     D.led=c.data.map(x=>{const o={id:x.id,type:x.entry_type,c:x.customer_id,date:x.entry_date,note:x.note||''};
       if(x.entry_type==='udhaar'){const t=tx[x.transaction_id];o.amt=x.amount_paise;o.due=t.due_date;o.items=t.udhaar_items.map(i=>({n:i.name,q:+i.qty,p:+i.unit_price_paise}));o.note=t.note||''}
-      else if(x.entry_type==='payment'){const p=py[x.payment_id];o.amt=-x.amount_paise;o.method=p.method;o.ref=p.reference||''}
+      else if(x.entry_type==='payment'){const p=py[x.payment_id];o.amt=-x.amount_paise;o.method=p.method;o.ref=p.reference||'';o.note=p.note||''}
       else o.rev=x.reverses_entry_id;return o});
     S.err=null;
   }catch(err){S.err=err.message||'Network error'}
   S.loaded=true;render();
 }
+/* ---- language: Hinglish (default) / English ---- */
+let LANG='hi';try{LANG=localStorage.getItem('sk_lang')||'hi'}catch(e){}
+document.documentElement.lang=LANG==='en'?'en':'hi';
+const EN={
+"Dukaan ka naam likhein":"Enter shop name","Malik ka naam likhein":"Enter owner name","Sahi 10 digit mobile number daalein":"Enter a valid 10-digit mobile number","Sahi email daalein":"Enter a valid email","Pata, sheher aur state bharein":"Fill address, city and state","6 digit PIN code daalein":"Enter a 6-digit PIN code",
+"Dusra naam try karein.":"Try a different name.","Apna pehla grahak jodein.":"Add your first customer.","Koi grahak nahi mila":"No customer found","Abhi koi grahak nahi":"No customers yet","Abhi koi grahak nahi hai":"No customers yet",
+"Aaj":"Today","7 din":"7 days","Is mahine":"This month","Pichhla mahina":"Last month","Sab":"All","Saare grahak":"All customers",
+"Grahak edit karein":"Edit customer","Naya grahak":"New customer","Udhaar":"Credit","+ Aur samaan":"+ Add item","+ Naya":"+ New","+ Udhaar":"+ Credit",
+"Abhi koi entry nahi.":"No entries yet.","Abhi koi udhaar nahi.":"No credit entries yet.",
+"Agar ye email registered hai to reset link bhej diya gaya hai. Inbox aur Spam dekhein.":"If this email is registered, a reset link has been sent. Check Inbox and Spam.",
+"Agle 7 din":"Next 7 days","Agle 7 din mein koi due nahi.":"Nothing due in the next 7 days.","Apni dukaan register karein":"Register your shop","Baaki Hisaab (Outstanding)":"Outstanding Balance","Baaki wale grahak":"Customers with balance",
+"Consent lein":"Get consent","Data load nahi hua":"Could not load data","Delete ho gaya":"Deleted","Digital Udhaar & Khata – aapki dukaan ka hisaab.":"Digital credit & ledger for your shop.","Dikhayein":"Show","Dobara try karein":"Try again",
+"Dono password match nahi kar rahe. Dobara check karein.":"Passwords do not match. Please check again.","Due date kharid se pehle nahi ho sakti":"Due date cannot be before the purchase date","Due tareekh":"Due date",
+"Dukaan ka naam (Shop Name)":"Shop Name","Dukaan register ho gayi":"Shop registered","Dukaan register karein":"Register shop","Dusri tareekh chunein ya udhaar jodein.":"Choose another date range or add a credit entry.",
+"Entries wale grahak ko delete nahi kar sakte":"Cannot delete a customer who has entries","Grahak":"Customers","Grahak (Customers)":"Customers","Grahak / Details":"Customer / Details","Grahak jodein":"Add customer",
+"Grahak ne WhatsApp reminder ke liye sahmati (consent) di hai":"Customer has given consent for WhatsApp reminders","Grahak save ho gaya":"Customer saved","Har samaan ka naam, qty aur rate sahi bharein":"Enter a valid name, quantity and rate for every item",
+"Hisaab (Ledger)":"Ledger","Hisaab":"Ledger","Is grahak ko delete karein?":"Delete this customer?","Is samay mein koi entry nahi":"No entries in this period","Jab udhaar judega, yahan dikhega.":"It will show here once credit is added.",
+"Jaldi karein (Quick Actions)":"Quick Actions","Kharid tareekh":"Purchase date","Khata (poori history)":"Account book (full history)","Khata khali hai.":"The account book is empty.","Koi payment baaki nahi 🎉":"No pending payments 🎉",
+"Kul:":"Total:","Load ho raha hai…":"Loading…","Mahine ka hisaab (6 mahine)":"Monthly summary (6 months)","Malik ka naam (Owner)":"Owner Name","Mila":"Received","Mila (Received)":"Received",
+"Naam":"Name","Naam likhein":"Enter name","Naam ya number khojein":"Search by name or number","Naya account":"Sign up","Naya password":"New password","Naya password set karein":"Set a new password","Naya udhaar (Add Udhaar)":"New credit entry",
+"Password badal gaya":"Password changed","Password badlein":"Change password","Password bhool gaye?":"Forgot password?","Password kam se kam 8 akshar ka rakhein":"Password must be at least 8 characters",
+"Password (kam se kam 8 akshar)":"Password (min 8 characters)","Password dobara likhein":"Confirm password","Login karein":"Log in","Account banayein":"Create account","Reset link bhejein":"Send reset link",
+"Pata (Address)":"Address","Payment darj karein":"Record payment","Payment save ho gayi":"Payment saved","Payment save karein":"Save payment","Pehla grahak jodein, phir udhaar likhein.":"Add your first customer, then record credit.","Pehle grahak jodein":"Add a customer first",
+"Poora baaki":"Full balance","Raashi (₹)":"Amount (₹)","Raho / Cancel":"Cancel","Reminder ke liye pehle Edit mein sahmati (consent) lein.":"Get the customer's consent in Edit before sending reminders.","Reverse ho gaya":"Reversed",
+"Sahi 10 digit number daalein":"Enter a valid 10-digit number","Sahi raashi daalein":"Enter a valid amount","Samaan":"Item","Samaan (Product · Qty · ₹ Rate)":"Items (Product · Qty · ₹ Rate)","Save karein":"Save","Sheher (City)":"City",
+"Shop Registration · Ek baar bharna hai.":"Shop registration · one-time setup.","Tareekh":"Date","Tareekh chunein":"Choose a date","Tarika":"Method","Total Grahak":"Total Customers","Total Udhaar":"Total Credit",
+"Udhaar ki sthiti":"Credit status","Udhaar save ho gaya":"Credit saved","Udhaar save karein":"Save credit","Udhaar ya payment likhne ke liye grahak chahiye.":"You need a customer to record credit or payments.",
+"Verification email bhej diya. Inbox (aur Spam) mein link dabayein, phir yahin login karein.":"Verification email sent. Tap the link in your Inbox (or Spam), then log in here.","Verification email dobara bhejein":"Resend verification email","Verification email dobara bhej diya.":"Verification email sent again.",
+"WhatsApp khulega aur message pehle se likha hoga; bhejne ke liye aapko send dabana hoga. Automatic reminders server jodne ke baad (Phase 7) chalu honge.":"WhatsApp will open with the message pre-filled; you just press send. Automatic reminders will go live after the server is connected (Phase 7).",
+"Yaad dilao (Reminders)":"Reminders","Yaad":"Reminders","Ye entry reverse karein? Purani entry mitegi nahi, ek reversal entry judegi.":"Reverse this entry? The original is not deleted; a reversal entry is added.","Ye number pehle se jura hai":"This number is already added",
+"← Wapas":"← Back","💬 Bhejein":"💬 Send","📤 Ledger share":"📤 Share ledger","Baaki":"Pending","Aaj due":"Due today",
+"Email ya password galat hai. \"Dikhayein\" dabakar password check karein, ya \"Password bhool gaye?\" se reset karein. Naya account banana ho to \"Naya account\" dabayein.":"Incorrect email or password. Tap \"Show\" to check your password, or use \"Forgot password?\" to reset. To create a new account, tap \"Sign up\".",
+"Email abhi verify nahi hua. Inbox (aur Spam) mein verification link dabayein.":"Email not verified yet. Tap the verification link in your Inbox (or Spam).","Is email se account pehle se hai. Login karein ya password reset karein.":"An account with this email already exists. Log in or reset your password.",
+"Bahut zyada request ho gayi. Thodi der baad dobara try karein.":"Too many requests. Please try again in a while.","Internet ya server se connection nahi ho paya. Dobara try karein.":"Could not connect to the internet or server. Try again.","Kuch gadbad ho gayi. Dobara try karein.":"Something went wrong. Try again.",
+"Haan, reverse karein":"Yes, reverse","Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
+};
+const PAT=[[/^Baaki: (.*)$/,"Balance: $1"],[/^Baad mein baaki: (.*)$/,"Balance after: $1"],[/^Raashi baaki \((.*)\) se zyada nahi ho sakti$/,"Amount cannot exceed the balance ($1)"],[/^Aaj (\d+) grahak ka payment due hai$/,"$1 customers have payments due today"],[/^Aaj due \((\d+)\)$/,"Due today ($1)"],[/^Kul (.*)\. Neeche se WhatsApp reminder bhejein\.$/,"Total $1. Send WhatsApp reminders below."],[/^Namaste, (.*) 🙏$/,"Hello, $1 🙏"],[/^(\d{2}\/\d{2}\/\d{4}) · Udhaar$/,"$1 · Credit"]];
+function trText(s){if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let v=EN[k];if(v===undefined)for(const[r,x]of PAT)if(r.test(k)){v=k.replace(r,x);break}return v===undefined||v===k?s:s.replace(k,()=>v)}
+function trNode(root){if(LANG!=='en'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode())ns.push(n);
+  ns.forEach(n=>{if(n.parentNode&&/^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(n.parentNode.nodeName))return;const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
+  if(root.querySelectorAll)root.querySelectorAll('[placeholder]').forEach(e=>{const o=e.getAttribute('placeholder'),v=trText(o);if(v!==o)e.setAttribute('placeholder',v)})}
+function setLang(){LANG=LANG==='en'?'hi':'en';try{localStorage.setItem('sk_lang',LANG)}catch(e){}document.documentElement.lang=LANG==='en'?'en':'hi';closeSheet();render()}
+function render(){render0();const a=$('#app');if(a)a.insertAdjacentHTML('afterbegin',`<div class="noprint" style="text-align:right;margin-bottom:6px"><button class="btn o sm" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button></div>`);trNode(a)}
+new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(m.type==='characterData')trNode(m.target.parentNode);else m.addedNodes.forEach(n=>trNode(n.nodeType===1?n:n.parentNode))})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev==='PASSWORD_RECOVERY'){S.auth='recover';render();return}
   if(ses){S.email=ses.user.email||'';if(S.auth!=='in'&&S.auth!=='recover'){S.auth='in';S.loaded=false;render();setTimeout(loadAll,0)}}

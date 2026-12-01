@@ -24,6 +24,8 @@ Multi-tenant udhaar/khata app for small Indian shops. Frontend is a single stati
 ## Roadmap
 1. ✅ Schema, RLS, auth, shop onboarding, tests
 2. ✅ Customers, udhaar, payments, ledger, manual WhatsApp
+   - ✅ English / Hinglish language toggle (customer WhatsApp messages follow the chosen language)
+   - ✅ Per-customer Payment History (date filters, balance after each payment, WhatsApp receipt, reversal/undo)
 3. Pagination, PDF statements, Storage
 4. WhatsApp Cloud API (templates, consent, scheduler, delivery webhooks) via Edge Functions + pg_cron
 5. Subscription plans and limits (no fake payments)
