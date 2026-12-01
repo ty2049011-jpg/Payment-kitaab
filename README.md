@@ -38,3 +38,11 @@ Multi-tenant udhaar/khata app for small Indian shops. Frontend is a single stati
   - **Redirect URLs** → add `https://paymenthisaab.netlify.app/**` (and any custom domain). Links to URLs not on this list silently fall back to the Site URL.
 - Built-in Supabase email is for testing only (very low hourly limit). For production configure **custom SMTP** (Resend, Brevo, SES) under Authentication → SMTP Settings.
 - Turn on **Leaked password protection** (Authentication → Providers/Password settings) if your plan supports it.
+
+## Google sign-in ("Continue with Google")
+The button is built in; it only works after you enable the provider:
+1. Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** (Web application).
+   - Authorized redirect URI: `https://seqbrvphiymyvidldhxy.supabase.co/auth/v1/callback`
+   - Authorized JavaScript origin: your live site (e.g. `https://paymenthisaab.netlify.app`)
+2. Supabase Dashboard → Authentication → Providers → **Google** → enable, paste Client ID and Client Secret, save.
+3. Make sure Site URL / Redirect URLs (see Auth troubleshooting) include your live site.

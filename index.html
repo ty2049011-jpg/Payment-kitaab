@@ -60,6 +60,21 @@ nav .plus{flex:0 0 64px}nav .plus span{background:var(--g);color:#fff;width:54px
 .chips{display:flex;gap:6px;overflow:auto;margin:8px 0}.chips button{font:inherit;font-size:13px;white-space:nowrap;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 12px}.chips button.on{background:var(--g);border-color:var(--g);color:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tw{overflow-x:auto}
+.hero{padding:22px 4px 6px;text-align:center;background:radial-gradient(120% 70% at 50% 0,var(--tint),transparent 70%)}
+.hero h1{font-size:clamp(28px,7.5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:14px 0 10px}
+.hero p{color:var(--mut);max-width:520px;margin:0 auto 18px;font-size:17px}
+.eyebrow{display:inline-block;background:var(--tint);color:var(--g);font-weight:600;font-size:13px;padding:5px 12px;border-radius:99px;border:1px solid var(--line)}
+.cta{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto}
+.gbtn{font:inherit;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:center;width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.feat{display:grid;gap:10px;grid-template-columns:1fr}@media(min-width:620px){.feat{grid-template-columns:1fr 1fr 1fr}}
+.feat .i{font-size:26px;display:block;margin-bottom:6px}.feat p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:10px 0}.step>i{flex:0 0 32px;height:32px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
+.step p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.band{background:var(--tint);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.pv{max-width:340px;margin:22px auto 0;text-align:left;box-shadow:0 12px 32px rgba(15,31,61,.10)}
+section.l{margin-top:34px}section.l>h2{text-align:center;font-size:22px;margin-bottom:12px}
+@media(prefers-reduced-motion:no-preference){.hero>*,.feat .card{animation:fade .5s ease both}@keyframes fade{from{opacity:0;transform:translateY(8px)}}}
 @media print{nav,.noprint,#sh,#toast{display:none!important}#app{padding:0;max-width:none}}
 </style>
 </head>
@@ -81,7 +96,7 @@ const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).
 const fmt=d=>d?d.split('-').reverse().join('/'):'–';
 const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const paise=v=>Math.round(parseFloat(v)*100);
-let S={v:'home',cid:null,q:'',rng:'month',lc:'',auth:'loading',urlErr:URL_ERR,mode:'login',key:null,loaded:false,err:null,email:''},busy=false,pend=null;
+let S={v:'home',cid:null,q:'',rng:'month',lc:'',auth:'loading',page:URL_ERR?'auth':'landing',name:'',urlErr:URL_ERR,mode:'login',key:null,loaded:false,err:null,email:''},busy=false,pend=null;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2400)}
 function sheet(h){$('#shc').innerHTML=h;$('#sh').className='on'}
@@ -108,7 +123,7 @@ function go(v,cid){S.v=v;S.cid=cid||null;render();window.scrollTo(0,0)}
 function render0(){
   if(S.auth==='loading'||(S.auth==='in'&&!S.loaded)){$('#app').innerHTML='<div style="text-align:center;margin-top:30vh"><h1 class="ok">SmartKhata</h1><p class="mut">Load ho raha hai…</p></div>';return}
   if(S.auth==='recover'){$('#app').innerHTML=recoverView();return}
-  if(S.auth!=='in'){$('#app').innerHTML=authView();return}
+  if(S.auth!=='in'){$('#app').innerHTML=S.page==='landing'?landing():authView();return}
   if(S.err){$('#app').innerHTML=`<div class="card" style="margin-top:20vh;text-align:center"><h3>Data load nahi hua</h3><p class="mut">${esc(S.err)}</p><button class="btn" onclick="S.err=null;S.loaded=false;render();loadAll()">Dobara try karein</button></div>`;return}
   if(!D.shop){$('#app').innerHTML=onboard();return}
   const V={home:home,cust:custList,prof:profile,ledger:ledger,remind:remind}[S.v]();
@@ -118,7 +133,7 @@ function render0(){
 
 /* ---- onboarding ---- */
 function onboard(){return`<div class="top"><h1 class="ok">SmartKhata</h1></div><div class="card"><h2 style="margin-top:0">Apni dukaan register karein</h2><p class="mut">Shop Registration · Ek baar bharna hai.</p>
-<label>Dukaan ka naam (Shop Name)<input id="sn"></label><label>Malik ka naam (Owner)<input id="on"></label>
+<label>Dukaan ka naam (Shop Name)<input id="sn"></label><label>Malik ka naam (Owner)<input id="on" value="${esc(S.name)}"></label>
 <label>Mobile Number<input id="mb" inputmode="numeric" maxlength="10"></label><label>Email<input id="em" type="email" value="${esc(S.email)}"></label>
 <label>Category<select id="ct"><option>Kirana Store</option><option>Medical Store</option><option>Hardware Shop</option><option>Clothing Store</option><option>Grocery Shop</option><option>General Store</option><option>Other Retail</option></select></label>
 <label>Pata (Address)<input id="ad"></label><label>Sheher (City)<input id="ci"></label><label>State<input id="st"></label><label>PIN Code<input id="pn" inputmode="numeric" maxlength="6"></label>
@@ -294,7 +309,7 @@ function authErr(e){const m=(e.message||'').toLowerCase(),c=e.code||'';
   return e.message||'Kuch gadbad ho gayi. Dobara try karein.'}
 function authView(){const m=S.mode,t={login:'Login',signup:'Naya account',forgot:'Password bhool gaye?'}[m];
 const pw=(id,l,ac)=>`<label>${l}<div style="position:relative"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" style="padding-right:84px"><button type="button" class="btn o sm" style="position:absolute;right:5px;top:9px;padding:3px 10px" onclick="togglePw()">Dikhayein</button></div></label>`;
-return`<div class="top"><h1 class="ok">SmartKhata</h1></div><div class="card"><h2 style="margin-top:0">${t}</h2><p class="mut">Digital Udhaar & Khata – aapki dukaan ka hisaab.</p>
+return`<div class="top"><h1 class="ok">SmartKhata</h1><button class="btn o sm" onclick="S.page='landing';render()">← Wapas</button></div><div class="card"><h2 style="margin-top:0">${t}</h2>${m!=='forgot'?googleBtn()+'<div class="or">ya</div>':''}<p class="mut">Digital Udhaar & Khata – aapki dukaan ka hisaab.</p>
 <label>Email<input id="ae" type="email" autocomplete="email" autocapitalize="none" inputmode="email"></label>
 ${m!=='forgot'?pw('ap',m==='signup'?'Password (kam se kam 8 akshar)':'Password',m==='login'?'current-password':'new-password'):''}
 ${m==='signup'?pw('ap2','Password dobara likhein','new-password'):''}
@@ -343,6 +358,25 @@ async function loadAll(){
   }catch(err){S.err=err.message||'Network error'}
   S.loaded=true;render();
 }
+/* ---- landing page + Google sign-in ---- */
+const gIcon='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const googleBtn=()=>`<button class="gbtn" onclick="googleLogin()">${gIcon}<span>Google se continue karein</span></button>`;
+async function googleLogin(){const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:backUrl()}});if(r.error)toast(authErr(r.error))}
+const goAuth=m=>{S.page='auth';S.mode=m;S.urlErr='';render();window.scrollTo(0,0)};
+function landing(){
+  const F=[['👥','Grahak ka khata','Har grahak ka alag udhaar, payment aur poori history.'],['🧾','Udhaar entry','Ek entry mein kai samaan, due date ke saath.'],['💰','Payment tracking','Poora ya partial payment; balance apne aap update.'],['💬','WhatsApp reminder','Pehle se likha message, ek tap mein grahak ko bhejein.'],['📒','Hisaab aur print','Date filter ke saath mahine ka hisaab, print ke liye taiyaar.'],['🔒','Surakshit data','Har dukaan ka data alag. Payment records mitaye nahi jaate, sirf reverse hote hain.']];
+  const St=[['Dukaan register karein','Naam, pata aur mobile number – bas ek minute.'],['Grahak jodein','Naam aur WhatsApp number likhein.'],['Udhaar likhein','Samaan, rate aur due date ke saath.'],['Payment lein aur hisaab dekhein','Poora ya partial payment darj karein, balance apne aap update.']];
+  const cta=`<div class="cta">${googleBtn()}<button class="btn" onclick="goAuth('signup')">Free account banayein</button><button class="btn o" onclick="goAuth('login')">Login karein</button></div>`;
+  return`<div class="top"><h1 class="ok">SmartKhata</h1><button class="btn o sm" onclick="goAuth('login')">Login</button></div>
+<div class="hero"><span class="eyebrow">Bharat ki dukaanon ke liye</span><h1>Udhaar ka hisaab, ab bilkul saaf.</h1><p>Grahak ka udhaar, payment aur due date ek hi jagah. WhatsApp par reminder bhejein aur hisaab hamesha taiyaar rakhein.</p>${cta}<div class="mut" style="margin-top:12px">Email se turant shuru karein · Har dukaan ka data alag</div>
+<div class="card pv"><div class="mut" style="margin-bottom:4px">Sample preview</div><div class="row"><div><b>Sharma Ji</b><span class="mut">Due 05/12</span></div><b class="bad">₹2,450</b></div><div class="row"><div><b>Gupta Store</b><span class="mut">Due 08/12</span></div><b class="bad">₹980</b></div><span class="pill" style="display:inline-block;margin-top:8px">💬 Reminder bhejein</span></div></div>
+<section class="l"><h2>Ek app, poori dukaan ka hisaab</h2><div class="feat">${F.map(f=>`<div class="card"><span class="i">${f[0]}</span><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('')}</div></section>
+<section class="l"><h2>Sirf 4 kadam mein shuru</h2><div class="card">${St.map((x,i)=>`<div class="step"><i>${i+1}</i><div><h3>${x[0]}</h3><p>${x[1]}</p></div></div>`).join('')}</div></section>
+<section class="l"><div class="band"><h3>Har tarah ki chhoti dukaan ke liye</h3><p class="mut" style="margin:6px 0 0">Kirana · Medical · Hardware · Kapde · Grocery · General store</p></div></section>
+<section class="l"><div class="card" style="text-align:center"><span class="pill">Jald aa raha hai</span><p class="mut" style="margin:8px 0 0">Automatic WhatsApp reminders aur PDF statements</p></div></section>
+<section class="l band"><h2 style="margin-top:0">Aaj hi apna khata digital karein</h2>${cta}</section>
+<p class="mut" style="text-align:center;margin-top:24px">© 2026 SmartKhata</p>`}
+
 /* ---- language: Hinglish (default) / English ---- */
 let LANG='hi';try{LANG=localStorage.getItem('sk_lang')||'hi'}catch(e){}
 document.documentElement.lang=LANG==='en'?'en':'hi';
@@ -377,7 +411,16 @@ const EN={
 "Email ya password galat hai. \"Dikhayein\" dabakar password check karein, ya \"Password bhool gaye?\" se reset karein. Naya account banana ho to \"Naya account\" dabayein.":"Incorrect email or password. Tap \"Show\" to check your password, or use \"Forgot password?\" to reset. To create a new account, tap \"Sign up\".",
 "Email abhi verify nahi hua. Inbox (aur Spam) mein verification link dabayein.":"Email not verified yet. Tap the verification link in your Inbox (or Spam).","Is email se account pehle se hai. Login karein ya password reset karein.":"An account with this email already exists. Log in or reset your password.",
 "Bahut zyada request ho gayi. Thodi der baad dobara try karein.":"Too many requests. Please try again in a while.","Internet ya server se connection nahi ho paya. Dobara try karein.":"Could not connect to the internet or server. Try again.","Kuch gadbad ho gayi. Dobara try karein.":"Something went wrong. Try again.",
-"Haan, reverse karein":"Yes, reverse","Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
+"Haan, reverse karein":"Yes, reverse","Google se continue karein":"Continue with Google","ya":"or","Free account banayein":"Create free account","Bharat ki dukaanon ke liye":"Made for Indian shops","Udhaar ka hisaab, ab bilkul saaf.":"Credit accounts, finally crystal clear.",
+"Grahak ka udhaar, payment aur due date ek hi jagah. WhatsApp par reminder bhejein aur hisaab hamesha taiyaar rakhein.":"Customer credit, payments and due dates in one place. Send WhatsApp reminders and keep your accounts always ready.",
+"Email se turant shuru karein · Har dukaan ka data alag":"Start instantly with email · Every shop’s data is separate","💬 Reminder bhejein":"💬 Send reminder","Ek app, poori dukaan ka hisaab":"One app for your whole shop’s accounts",
+"Grahak ka khata":"Customer accounts","Har grahak ka alag udhaar, payment aur poori history.":"Separate credit, payments and full history for every customer.","Udhaar entry":"Credit entry","Ek entry mein kai samaan, due date ke saath.":"Multiple items in one entry, with a due date.",
+"Payment tracking":"Payment tracking","Poora ya partial payment; balance apne aap update.":"Full or partial payments; the balance updates automatically.","WhatsApp reminder":"WhatsApp reminders","Pehle se likha message, ek tap mein grahak ko bhejein.":"A ready-written message, sent to the customer in one tap.",
+"Hisaab aur print":"Ledger and print","Date filter ke saath mahine ka hisaab, print ke liye taiyaar.":"Monthly ledger with date filters, ready to print.","Surakshit data":"Secure data","Har dukaan ka data alag. Payment records mitaye nahi jaate, sirf reverse hote hain.":"Every shop’s data is separate. Payment records are never erased, only reversed.",
+"Sirf 4 kadam mein shuru":"Get started in 4 steps","Dukaan register karein":"Register your shop","Naam, pata aur mobile number – bas ek minute.":"Name, address and mobile number — just a minute.","Naam aur WhatsApp number likhein.":"Enter name and WhatsApp number.",
+"Udhaar likhein":"Record credit","Samaan, rate aur due date ke saath.":"With items, rates and due date.","Payment lein aur hisaab dekhein":"Collect payment and view the ledger","Poora ya partial payment darj karein, balance apne aap update.":"Record full or partial payments; the balance updates automatically.",
+"Har tarah ki chhoti dukaan ke liye":"For every kind of small shop","Kirana · Medical · Hardware · Kapde · Grocery · General store":"Grocery (Kirana) · Medical · Hardware · Clothing · General stores","Jald aa raha hai":"Coming soon","Automatic WhatsApp reminders aur PDF statements":"Automatic WhatsApp reminders and PDF statements","Aaj hi apna khata digital karein":"Take your ledger digital today",
+"Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
 };
 const PAT=[[/^Baaki: (.*)$/,"Balance: $1"],[/^Baad mein baaki: (.*)$/,"Balance after: $1"],[/^Raashi baaki \((.*)\) se zyada nahi ho sakti$/,"Amount cannot exceed the balance ($1)"],[/^Aaj (\d+) grahak ka payment due hai$/,"$1 customers have payments due today"],[/^Aaj due \((\d+)\)$/,"Due today ($1)"],[/^Kul (.*)\. Neeche se WhatsApp reminder bhejein\.$/,"Total $1. Send WhatsApp reminders below."],[/^Namaste, (.*) 🙏$/,"Hello, $1 🙏"],[/^(\d{2}\/\d{2}\/\d{4}) · Udhaar$/,"$1 · Credit"]];
 function trText(s){if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let v=EN[k];if(v===undefined)for(const[r,x]of PAT)if(r.test(k)){v=k.replace(r,x);break}return v===undefined||v===k?s:s.replace(k,()=>v)}
@@ -389,8 +432,8 @@ function render(){render0();const a=$('#app');if(a)a.insertAdjacentHTML('afterbe
 new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(m.type==='characterData')trNode(m.target.parentNode);else m.addedNodes.forEach(n=>trNode(n.nodeType===1?n:n.parentNode))})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev==='PASSWORD_RECOVERY'){S.auth='recover';render();return}
-  if(ses){S.email=ses.user.email||'';if(S.auth!=='in'&&S.auth!=='recover'){S.auth='in';S.loaded=false;render();setTimeout(loadAll,0)}}
-  else{S.auth='out';D={shop:null,custs:[],led:[]};S.loaded=false;S.v='home';render()}
+  if(ses){S.email=ses.user.email||'';S.name=(ses.user.user_metadata&&(ses.user.user_metadata.full_name||ses.user.user_metadata.name))||'';if(S.auth!=='in'&&S.auth!=='recover'){S.auth='in';S.loaded=false;render();setTimeout(loadAll,0)}}
+  else{S.auth='out';S.page='landing';D={shop:null,custs:[],led:[]};S.loaded=false;S.v='home';render()}
 });
 render();
 </script>
