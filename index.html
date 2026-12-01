@@ -98,7 +98,7 @@ const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const paise=v=>Math.round(parseFloat(v)*100);
 let S={v:'home',cid:null,q:'',rng:'month',lc:'',auth:'loading',page:URL_ERR?'auth':'landing',name:'',urlErr:URL_ERR,mode:'login',key:null,loaded:false,err:null,email:''},busy=false,pend=null;
 
-function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2400)}
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',ms||2400)}
 function sheet(h){$('#shc').innerHTML=h;$('#sh').className='on'}
 function closeSheet(){$('#sh').className='';busy=false}
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
@@ -361,7 +361,10 @@ async function loadAll(){
 /* ---- landing page + Google sign-in ---- */
 const gIcon='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const googleBtn=()=>`<button class="gbtn" onclick="googleLogin()">${gIcon}<span>Google se continue karein</span></button>`;
-async function googleLogin(){const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:backUrl()}});if(r.error)toast(authErr(r.error))}
+async function googleLogin(){
+  try{const q=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}),j=await q.json();
+    if(!(j&&j.external&&j.external.google)){toast('Google login abhi chalu nahi hai. Email se login karein.',5000);return}}catch(e){}
+  const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:backUrl()}});if(r.error)toast(authErr(r.error))}
 const goAuth=m=>{S.page='auth';S.mode=m;S.urlErr='';render();window.scrollTo(0,0)};
 function landing(){
   const F=[['👥','Grahak ka khata','Har grahak ka alag udhaar, payment aur poori history.'],['🧾','Udhaar entry','Ek entry mein kai samaan, due date ke saath.'],['💰','Payment tracking','Poora ya partial payment; balance apne aap update.'],['💬','WhatsApp reminder','Pehle se likha message, ek tap mein grahak ko bhejein.'],['📒','Hisaab aur print','Date filter ke saath mahine ka hisaab, print ke liye taiyaar.'],['🔒','Surakshit data','Har dukaan ka data alag. Payment records mitaye nahi jaate, sirf reverse hote hain.']];
@@ -420,7 +423,7 @@ const EN={
 "Sirf 4 kadam mein shuru":"Get started in 4 steps","Dukaan register karein":"Register your shop","Naam, pata aur mobile number – bas ek minute.":"Name, address and mobile number — just a minute.","Naam aur WhatsApp number likhein.":"Enter name and WhatsApp number.",
 "Udhaar likhein":"Record credit","Samaan, rate aur due date ke saath.":"With items, rates and due date.","Payment lein aur hisaab dekhein":"Collect payment and view the ledger","Poora ya partial payment darj karein, balance apne aap update.":"Record full or partial payments; the balance updates automatically.",
 "Har tarah ki chhoti dukaan ke liye":"For every kind of small shop","Kirana · Medical · Hardware · Kapde · Grocery · General store":"Grocery (Kirana) · Medical · Hardware · Clothing · General stores","Jald aa raha hai":"Coming soon","Automatic WhatsApp reminders aur PDF statements":"Automatic WhatsApp reminders and PDF statements","Aaj hi apna khata digital karein":"Take your ledger digital today",
-"Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
+"Google login abhi chalu nahi hai. Email se login karein.":"Google sign-in is not enabled yet. Please use email to log in.","Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
 };
 const PAT=[[/^Baaki: (.*)$/,"Balance: $1"],[/^Baad mein baaki: (.*)$/,"Balance after: $1"],[/^Raashi baaki \((.*)\) se zyada nahi ho sakti$/,"Amount cannot exceed the balance ($1)"],[/^Aaj (\d+) grahak ka payment due hai$/,"$1 customers have payments due today"],[/^Aaj due \((\d+)\)$/,"Due today ($1)"],[/^Kul (.*)\. Neeche se WhatsApp reminder bhejein\.$/,"Total $1. Send WhatsApp reminders below."],[/^Namaste, (.*) 🙏$/,"Hello, $1 🙏"],[/^(\d{2}\/\d{2}\/\d{4}) · Udhaar$/,"$1 · Credit"]];
 function trText(s){if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let v=EN[k];if(v===undefined)for(const[r,x]of PAT)if(r.test(k)){v=k.replace(r,x);break}return v===undefined||v===k?s:s.replace(k,()=>v)}
