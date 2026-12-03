@@ -119,15 +119,22 @@ const cust=id=>D.custs.find(c=>c.id===id);
 const pillH=(s)=>`<span class="pill ${s[1]}">${s[0]}</span>`;
 
 /* ---- navigation ---- */
-function go(v,cid){S.v=v;S.cid=cid||null;render();window.scrollTo(0,0)}
+const ROUTES={home:'home',cust:'customers',ledger:'ledger',daybook:'daybook',monthly:'monthly',remind:'reminders'};
+function parseHash(){const h=location.hash;if(!h.startsWith('#/'))return;const p=h.slice(2).split('/'),a=p[0]||'home';S.lc='';S.cid=null;
+  if(a==='customers'){S.v=p[1]?'prof':'cust';S.cid=p[1]||null}
+  else if(a==='ledger'){S.v='ledger';S.lc=p[1]||''}
+  else if(a==='daybook')S.v='daybook';else if(a==='monthly')S.v='monthly';else if(a==='reminders')S.v='remind';else S.v='home'}
+function go(v,cid){const h='#/'+(v==='prof'?'customers/'+cid:v==='ledger'&&cid?'ledger/'+cid:ROUTES[v]||'home');
+  if(location.hash===h){parseHash();render()}else location.hash=h;window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>{parseHash();render()});
 function render0(){
   if(S.auth==='loading'||(S.auth==='in'&&!S.loaded)){$('#app').innerHTML='<div style="text-align:center;margin-top:30vh"><h1 class="ok">SmartKhata</h1><p class="mut">Load ho raha hai…</p></div>';return}
   if(S.auth==='recover'){$('#app').innerHTML=recoverView();return}
   if(S.auth!=='in'){$('#app').innerHTML=S.page==='landing'?landing():authView();return}
   if(S.err){$('#app').innerHTML=`<div class="card" style="margin-top:20vh;text-align:center"><h3>Data load nahi hua</h3><p class="mut">${esc(S.err)}</p><button class="btn" onclick="S.err=null;S.loaded=false;render();loadAll()">Dobara try karein</button></div>`;return}
   if(!D.shop){$('#app').innerHTML=onboard();return}
-  const V={home:home,cust:custList,prof:profile,ledger:ledger,remind:remind}[S.v]();
-  const n=(k,i,l)=>`<button class="${(S.v===k||(k==='cust'&&S.v==='prof'))?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`;
+  const V={home:home,cust:custList,prof:profile,ledger:ledger,daybook:daybook,monthly:monthly,remind:remind}[S.v]();
+  const n=(k,i,l)=>`<button class="${(S.v===k||(k==='cust'&&S.v==='prof')||(k==='ledger'&&(S.v==='daybook'||S.v==='monthly')))?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`;
   $('#app').innerHTML=V+`<nav class="noprint"><div>${n('home','🏠','Home')}${n('cust','👥','Grahak')}<button class="plus" onclick="udhaarForm()" aria-label="Udhaar jodein"><span>+</span></button>${n('ledger','📒','Hisaab')}${n('remind','💬','Yaad')}</div></nav>`;
 }
 
@@ -195,7 +202,7 @@ async function saveCust(id){
   closeSheet();toast('Grahak save ho gaya');await loadAll()}
 function delCust(id){
   if(D.led.some(e=>e.c===id))return toast('Entries wale grahak ko delete nahi kar sakte');
-  ask('Is grahak ko delete karein?','Delete',async()=>{const r=await sb.from('customers').delete().eq('id',id);if(r.error)return toast(r.error.message);toast('Delete ho gaya');S.v='cust';await loadAll()},'r')}
+  ask('Is grahak ko delete karein?','Delete',async()=>{const r=await sb.from('customers').delete().eq('id',id);if(r.error)return toast(r.error.message);toast('Delete ho gaya');go('cust');await loadAll()},'r')}
 
 const waLink=(c,msg)=>`https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}`;
 const isEn=()=>LANG==='en';
@@ -212,7 +219,7 @@ function profile(){
 <div class="grid" style="margin-top:12px"><div class="card stat"><span class="mut">Total Purchased</span><b>${inr(a.total)}</b></div><div class="card stat"><span class="mut">Total Paid</span><b class="ok">${inr(a.paid)}</b></div><div class="card stat hero"><span class="mut">Outstanding Balance</span><b>${inr(a.bal)}</b></div></div>
 <div class="tools"><button class="btn sm" onclick="udhaarForm('${c.id}')">+ Udhaar</button><button class="btn sm" onclick="payForm('${c.id}')">+ Payment</button>
 ${a.bal>0&&c.consent&&next?`<a class="btn sm o" target="_blank" rel="noopener" href="${waLink(c,remMsg(c,a.bal,next.due))}">💬 Reminder</a>`:''}
-<a class="btn sm o" target="_blank" rel="noopener" href="${waLink(c,summary)}">📤 Ledger share</a><button class="btn sm o" onclick="custForm('${c.id}')">Edit</button><button class="btn sm o" onclick="delCust('${c.id}')">Delete</button></div>
+<button class="btn sm o" onclick="go('ledger','${c.id}')">📒 Statement</button><a class="btn sm o" target="_blank" rel="noopener" href="${waLink(c,summary)}">📤 Ledger share</a><button class="btn sm o" onclick="custForm('${c.id}')">Edit</button><button class="btn sm o" onclick="delCust('${c.id}')">Delete</button></div>
 ${a.bal>0&&!c.consent?'<div class="mut">Reminder ke liye pehle Edit mein sahmati (consent) lein.</div>':''}
 <h2>Udhaar ki sthiti</h2><div class="card">${a.ud.length?a.ud.map(u=>`<div class="row"><div><b>${esc(u.items.map(i=>i.n).join(', '))}</b><span class="mut">${fmt(u.date)} · Due ${fmt(u.due)}</span></div><div style="text-align:right"><b>${inr(u.rem)} <span class="mut">/ ${inr(u.amt)}</span></b>${pillH(status(u))}</div></div>`).join(''):'<div class="mut">Abhi koi udhaar nahi.</div>'}</div>
 ${payHist(c)}<h2>Khata (poori history)</h2><div class="card book">${L.length?L.map(e=>{const x=R.has(e.id);return`<div class="row ${x?'x':''}"><div>${fmt(e.date)} · ${e.type==='udhaar'?esc(e.items.map(i=>i.n).join(', ')):e.type==='payment'?'Payment ('+esc(e.method)+')':'Reversal'}</div><div><b class="${eff(e)>0?'bad':'ok'}">${eff(e)>0?'+':'−'}${inr(Math.abs(eff(e)))}</b> ${e.type!=='reversal'&&!x?`<button class="btn sm o" style="line-height:1.2;padding:2px 8px" onclick="rev('${e.id}')">Undo</button>`:''}</div></div>`}).join(''):'<div class="mut" style="line-height:34px">Khata khali hai.</div>'}</div>`}
@@ -270,24 +277,61 @@ async function savePay(){
   busy=false;if(r.error)return $('#er').textContent=r.error.message;
   closeSheet();toast('Payment save ho gayi');await loadAll()}
 
-/* ---- ledger ---- */
-function ledger(){
-  const now=new Date(),t=ymd();let f='0000',to='9999';
-  if(S.rng==='today')f=to=t;else if(S.rng==='7')f=addDays(-6),to=t;
-  else if(S.rng==='month'){f=t.slice(0,8)+'01';to=t.slice(0,8)+'31'}
-  else if(S.rng==='prev'){const d=new Date(now.getFullYear(),now.getMonth()-1,1);f=ymd(d).slice(0,8)+'01';to=ymd(d).slice(0,8)+'31'}
-  else if(S.rng==='custom'){f=S.f||'0000';to=S.to||'9999'}
-  const R=revd(),L=D.led.filter(e=>e.type!=='reversal'&&!R.has(e.id)&&e.date>=f&&e.date<=to&&(!S.lc||e.c===S.lc)).sort((a,b)=>a.date<b.date?-1:1);
-  const tu=L.filter(e=>e.type==='udhaar').reduce((a,e)=>a+e.amt,0),tp=L.filter(e=>e.type==='payment').reduce((a,e)=>a+e.amt,0);
-  let ov=0,ob=0;(S.lc?[cust(S.lc)]:D.custs).forEach(c=>{if(!c)return;const a=account(c.id);ob+=a.bal;a.ud.forEach(u=>{if(u.rem>0&&u.due<t)ov+=u.rem})});
-  const ch=(k,l)=>`<button class="${S.rng===k?'on':''}" onclick="S.rng='${k}';render()">${l}</button>`;
-  return`<div class="top"><h1>Hisaab (Ledger)</h1><button class="btn sm noprint" onclick="window.print()">🖨 Print</button></div>
-<div class="noprint"><select onchange="S.lc=this.value;render()"><option value="">Saare grahak</option>${D.custs.map(c=>`<option value="${c.id}" ${S.lc===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-<div class="chips">${ch('today','Aaj')}${ch('7','7 din')}${ch('month','Is mahine')}${ch('prev','Pichhla mahina')}${ch('custom','Custom')}${ch('all','Sab')}</div>
-${S.rng==='custom'?`<div class="grid"><input type="date" value="${S.f||''}" onchange="S.f=this.value;render()"><input type="date" value="${S.to||''}" onchange="S.to=this.value;render()"></div>`:''}</div>
-<div class="mut">${esc(D.shop.name)} · ${esc(D.shop.addr)}, ${esc(D.shop.city)} · Generated ${fmt(t)}</div>
-<div class="grid" style="margin:10px 0"><div class="card stat"><span class="mut">Credit sales</span><b>${inr(tu)}</b></div><div class="card stat"><span class="mut">Payments</span><b class="ok">${inr(tp)}</b></div><div class="card stat"><span class="mut">Outstanding</span><b>${inr(ob)}</b></div><div class="card stat"><span class="mut">Overdue</span><b class="bad">${inr(ov)}</b></div></div>
-<div class="card tw">${L.length?`<table><tr><th>Date</th><th>Grahak / Details</th><th class="n">Udhaar</th><th class="n">Mila</th></tr>${L.map(e=>{const c=cust(e.c);return`<tr><td>${fmt(e.date)}</td><td><b>${esc(c?c.name:'')}</b><br><span class="mut">${e.type==='udhaar'?esc(e.items.map(i=>i.n+' ×'+i.q).join(', '))+' · due '+fmt(e.due):'Payment · '+esc(e.method)}</span></td><td class="n">${e.type==='udhaar'?inr(e.amt):''}</td><td class="n ok">${e.type==='payment'?inr(e.amt):''}</td></tr>`}).join('')}</table>`:'<div style="text-align:center"><h3>Is samay mein koi entry nahi</h3><p class="mut">Dusri tareekh chunein ya udhaar jodein.</p></div>'}</div>`}
+/* ---- accounting pages: party ledger (trial balance + statements), day book, monthly ---- */
+/* Convention: customer = debtor. Udhaar given = Debit (Dr). Payment received = Credit (Cr). Reversals post on the opposite side. */
+const drOf=e=>{const v=eff(e);return v>0?v:0},crOf=e=>{const v=eff(e);return v<0?-v:0};
+const bal=v=>v===0?'₹0':inr(Math.abs(v))+(v>0?' Dr':' Cr');
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function rangeOf(){const now=new Date(),t=ymd(),r=S.rng;let f='0000-00-00',to='9999-12-31';
+  if(r==='today')f=to=t;else if(r==='7'){f=addDays(-6);to=t}else if(r==='month'){f=t.slice(0,8)+'01';to=t.slice(0,8)+'31'}
+  else if(r==='prev'){const d=new Date(now.getFullYear(),now.getMonth()-1,1);f=ymd(d).slice(0,8)+'01';to=ymd(d).slice(0,8)+'31'}
+  else if(r==='custom'){f=S.f||f;to=S.to||to}
+  return[f,to]}
+function rangeBar(){const ch=(k,l)=>`<button class="${S.rng===k?'on':''}" onclick="S.rng='${k}';render()">${l}</button>`;
+  return`<div class="noprint"><div class="chips">${ch('today','Aaj')}${ch('7','7 din')}${ch('month','Is mahine')}${ch('prev','Pichhla mahina')}${ch('custom','Custom')}${ch('all','Sab')}</div>${S.rng==='custom'?`<div class="grid"><input type="date" value="${S.f||''}" onchange="S.f=this.value;render()"><input type="date" value="${S.to||''}" onchange="S.to=this.value;render()"></div>`:''}</div>`}
+const ledTabs=a=>`<div class="chips noprint">${[['ledger','Party khata'],['daybook','Day Book'],['monthly','Monthly']].map(x=>`<button class="${a===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
+const shopHdr=()=>`<div class="mut">${esc(D.shop.name)} · ${esc(D.shop.addr)}, ${esc(D.shop.city)} · ${esc(D.shop.mobile)}</div>`;
+const printBtn='<button class="btn sm noprint" onclick="window.print()">🖨 Print</button>';
+function part(e){if(e.type==='udhaar')return e.items.map(i=>`${i.n} ×${i.q}`).join(', ')+' · due '+fmt(e.due);
+  if(e.type==='payment')return'Payment · '+e.method+(e.ref?' · '+e.ref:'');
+  const o=D.led.find(x=>x.id===e.rev);return'Reversal of '+(o?part(o):'entry')}
+function ledger(){const c=S.lc&&cust(S.lc);return c?statement(c):trial()}
+
+function trial(){
+  const t=ymd(),rows=D.custs.map(c=>{let dr=0,cr=0;D.led.forEach(e=>{if(e.c===c.id){dr+=drOf(e);cr+=crOf(e)}});
+    const ov=account(c.id).ud.filter(u=>u.rem>0&&u.due<t).reduce((a,u)=>a+u.rem,0);return{c,dr,cr,b:dr-cr,ov}}).filter(r=>r.dr||r.cr).sort((a,b)=>b.b-a.b);
+  const T=rows.reduce((a,r)=>({dr:a.dr+r.dr,cr:a.cr+r.cr,b:a.b+r.b,ov:a.ov+r.ov}),{dr:0,cr:0,b:0,ov:0});
+  return`<div class="top"><h1>Hisaab (Ledger)</h1>${printBtn}</div>${ledTabs('ledger')}${shopHdr()}<div class="mut">Party-wise baaki (Trial Balance)</div><div class="mut">As on ${fmt(t)}</div><div class="mut">Dr = Udhaar diya, Cr = Payment mila</div>
+<div class="card tw" style="margin-top:8px">${rows.length?`<table><tr><th>Party</th><th class="n">Udhaar (Dr)</th><th class="n">Jama (Cr)</th><th class="n">Balance</th><th class="n">Overdue</th></tr>${rows.map(r=>`<tr onclick="go('ledger','${r.c.id}')" style="cursor:pointer"><td><b>${esc(r.c.name)}</b><br><span class="mut">${esc(r.c.code)}</span></td><td class="n">${inr(r.dr)}</td><td class="n ok">${inr(r.cr)}</td><td class="n"><b>${bal(r.b)}</b></td><td class="n bad">${r.ov?inr(r.ov):'–'}</td></tr>`).join('')}<tr><th>Total</th><th class="n">${inr(T.dr)}</th><th class="n">${inr(T.cr)}</th><th class="n">${bal(T.b)}</th><th class="n">${T.ov?inr(T.ov):'–'}</th></tr></table>`:`<div style="text-align:center"><h3>Abhi koi hisaab nahi</h3><p class="mut">Pehla udhaar likhne par party-wise hisaab yahan dikhega.</p></div>`}</div>`}
+
+function statement(c){
+  const[f,to]=rangeOf(),E=D.led.filter(e=>e.c===c.id),open=E.filter(e=>e.date<f).reduce((a,e)=>a+eff(e),0);
+  let run=open;const R=E.filter(e=>e.date>=f&&e.date<=to).map(e=>{run+=eff(e);return{e,run}});
+  const tdr=R.reduce((a,r)=>a+drOf(r.e),0),tcr=R.reduce((a,r)=>a+crOf(r.e),0);
+  const msg=isEn()?`${D.shop.name} – Account statement for ${c.name}\nOpening balance: ${bal(open)}\nDr (credit given): ${inr(tdr)}\nCr (received): ${inr(tcr)}\nClosing balance: ${bal(run)}`:`${D.shop.name} – ${c.name} ka khata\nShuruaati baaki: ${bal(open)}\nUdhaar (Dr): ${inr(tdr)}\nJama (Cr): ${inr(tcr)}\nAkhri baaki: ${bal(run)}`;
+  return`<div class="top"><button class="btn o sm noprint" onclick="go('ledger')">← Party list</button>${printBtn}</div>
+<h1>${esc(c.name)}</h1><div class="mut">Account statement · ${esc(c.code)} · ${esc(c.phone)}</div>${shopHdr()}<div class="mut">Period: ${S.rng==='all'?'All dates':fmt(f)+' – '+fmt(to)}</div>${rangeBar()}
+<div class="tools noprint"><button class="btn sm" onclick="udhaarForm('${c.id}')">+ Udhaar</button><button class="btn sm" onclick="payForm('${c.id}')">+ Payment</button><button class="btn sm o" onclick="go('prof','${c.id}')">👤 Profile</button><a class="btn sm o" target="_blank" rel="noopener" href="${waLink(c,msg)}">📤 Ledger share</a></div>
+<div class="mut">Dr = Udhaar diya, Cr = Payment mila</div>
+<div class="card tw"><table><tr><th>Date</th><th>Particulars</th><th class="n">Dr</th><th class="n">Cr</th><th class="n">Balance</th></tr>
+<tr><td></td><td><b>Opening balance</b></td><td></td><td></td><td class="n"><b>${bal(open)}</b></td></tr>
+${R.length?R.map(r=>`<tr><td>${fmt(r.e.date)}</td><td>${esc(part(r.e))}</td><td class="n">${drOf(r.e)?inr(drOf(r.e)):''}</td><td class="n ok">${crOf(r.e)?inr(crOf(r.e)):''}</td><td class="n">${bal(r.run)}</td></tr>`).join(''):'<tr><td colspan="5" class="mut">Is samay mein koi entry nahi</td></tr>'}
+<tr><th></th><th>Total</th><th class="n">${inr(tdr)}</th><th class="n">${inr(tcr)}</th><th></th></tr>
+<tr><th></th><th>Closing balance</th><th></th><th></th><th class="n">${bal(run)}</th></tr></table></div>`}
+
+function daybook(){
+  const[f,to]=rangeOf(),L=D.led.filter(e=>e.date>=f&&e.date<=to),days=[...new Set(L.map(e=>e.date))].sort();
+  const tdr=L.reduce((a,e)=>a+drOf(e),0),tcr=L.reduce((a,e)=>a+crOf(e),0);
+  return`<div class="top"><h1>Hisaab (Ledger)</h1>${printBtn}</div>${ledTabs('daybook')}${shopHdr()}<div class="mut">Din-wise hisaab (sabhi grahak)</div>${rangeBar()}
+<div class="grid" style="margin:10px 0"><div class="card stat"><span class="mut">Udhaar (Dr)</span><b>${inr(tdr)}</b></div><div class="card stat"><span class="mut">Jama (Cr)</span><b class="ok">${inr(tcr)}</b></div></div>
+<div class="card tw">${L.length?`<table><tr><th>Party</th><th>Particulars</th><th class="n">Dr</th><th class="n">Cr</th></tr>${days.map(d=>{const D1=L.filter(e=>e.date===d);return`<tr><td colspan="4" style="background:var(--tint)"><b>${fmt(d)}</b></td></tr>`+D1.map(e=>{const c=cust(e.c);return`<tr><td>${esc(c?c.name:'')}</td><td>${esc(part(e))}</td><td class="n">${drOf(e)?inr(drOf(e)):''}</td><td class="n ok">${crOf(e)?inr(crOf(e)):''}</td></tr>`}).join('')+`<tr><td></td><td class="mut">Day total</td><td class="n mut">${inr(D1.reduce((a,e)=>a+drOf(e),0))}</td><td class="n mut">${inr(D1.reduce((a,e)=>a+crOf(e),0))}</td></tr>`}).join('')}<tr><th></th><th>Total</th><th class="n">${inr(tdr)}</th><th class="n">${inr(tcr)}</th></tr></table>`:'<div style="text-align:center"><h3>Is samay mein koi entry nahi</h3><p class="mut">Dusri tareekh chunein ya udhaar jodein.</p></div>'}</div>`}
+
+function monthly(){
+  const M={};D.led.forEach(e=>{const m=e.date.slice(0,7);M[m]=M[m]||{dr:0,cr:0};M[m].dr+=drOf(e);M[m].cr+=crOf(e)});
+  let c=0;const rows=Object.keys(M).sort().map(k=>{c+=M[k].dr-M[k].cr;return{k,dr:M[k].dr,cr:M[k].cr,close:c}}).reverse();
+  const tdr=rows.reduce((a,r)=>a+r.dr,0),tcr=rows.reduce((a,r)=>a+r.cr,0);
+  return`<div class="top"><h1>Hisaab (Ledger)</h1>${printBtn}</div>${ledTabs('monthly')}${shopHdr()}<div class="mut">Mahine-wise hisaab</div>
+<div class="card tw" style="margin-top:8px">${rows.length?`<table><tr><th>Month</th><th class="n">Udhaar (Dr)</th><th class="n">Jama (Cr)</th><th class="n">Closing</th></tr>${rows.map(r=>`<tr><td>${MN[+r.k.slice(5)-1]} ${r.k.slice(0,4)}</td><td class="n">${inr(r.dr)}</td><td class="n ok">${inr(r.cr)}</td><td class="n"><b>${bal(r.close)}</b></td></tr>`).join('')}<tr><th>Total</th><th class="n">${inr(tdr)}</th><th class="n">${inr(tcr)}</th><th class="n">${bal(tdr-tcr)}</th></tr></table>`:'<div style="text-align:center"><h3>Abhi koi hisaab nahi</h3><p class="mut">Pehla udhaar likhne par party-wise hisaab yahan dikhega.</p></div>'}</div>`}
 
 /* ---- reminders ---- */
 function remind(){
@@ -424,7 +468,7 @@ const EN={
 "Sirf 4 kadam mein shuru":"Get started in 4 steps","Dukaan register karein":"Register your shop","Naam, pata aur mobile number – bas ek minute.":"Name, address and mobile number — just a minute.","Naam aur WhatsApp number likhein.":"Enter name and WhatsApp number.",
 "Udhaar likhein":"Record credit","Samaan, rate aur due date ke saath.":"With items, rates and due date.","Payment lein aur hisaab dekhein":"Collect payment and view the ledger","Poora ya partial payment darj karein, balance apne aap update.":"Record full or partial payments; the balance updates automatically.",
 "Har tarah ki chhoti dukaan ke liye":"For every kind of small shop","Kirana · Medical · Hardware · Kapde · Grocery · General store":"Grocery (Kirana) · Medical · Hardware · Clothing · General stores","Jald aa raha hai":"Coming soon","Automatic WhatsApp reminders aur PDF statements":"Automatic WhatsApp reminders and PDF statements","Aaj hi apna khata digital karein":"Take your ledger digital today",
-"Google login abhi chalu nahi hai. Email se login karein.":"Google sign-in is not enabled yet. Please use email to log in.","Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
+"Google login abhi chalu nahi hai. Email se login karein.":"Google sign-in is not enabled yet. Please use email to log in.","Party khata":"Party Ledger","Party-wise baaki (Trial Balance)":"Party-wise Outstanding (Trial Balance)","Udhaar (Dr)":"Credit given (Dr)","Jama (Cr)":"Received (Cr)","Abhi koi hisaab nahi":"No accounts yet","Pehla udhaar likhne par party-wise hisaab yahan dikhega.":"The party-wise summary will appear here after your first credit entry.","Dr = Udhaar diya, Cr = Payment mila":"Dr = credit given (udhaar), Cr = payment received","Din-wise hisaab (sabhi grahak)":"Date-wise transactions (all customers)","Mahine-wise hisaab":"Month-wise summary","Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
 };
 const PAT=[[/^Baaki: (.*)$/,"Balance: $1"],[/^Baad mein baaki: (.*)$/,"Balance after: $1"],[/^Raashi baaki \((.*)\) se zyada nahi ho sakti$/,"Amount cannot exceed the balance ($1)"],[/^Aaj (\d+) grahak ka payment due hai$/,"$1 customers have payments due today"],[/^Aaj due \((\d+)\)$/,"Due today ($1)"],[/^Kul (.*)\. Neeche se WhatsApp reminder bhejein\.$/,"Total $1. Send WhatsApp reminders below."],[/^Namaste, (.*) 🙏$/,"Hello, $1 🙏"],[/^(\d{2}\/\d{2}\/\d{4}) · Udhaar$/,"$1 · Credit"]];
 function trText(s){if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let v=EN[k];if(v===undefined)for(const[r,x]of PAT)if(r.test(k)){v=k.replace(r,x);break}return v===undefined||v===k?s:s.replace(k,()=>v)}
@@ -437,9 +481,10 @@ new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(m.type==='char
 sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev==='PASSWORD_RECOVERY'){S.auth='recover';render();return}
   if(ses){S.email=ses.user.email||'';S.name=(ses.user.user_metadata&&(ses.user.user_metadata.full_name||ses.user.user_metadata.name))||'';if(S.auth!=='in'&&S.auth!=='recover'){S.auth='in';S.loaded=false;render();setTimeout(loadAll,0)}}
-  else{S.auth='out';S.page='landing';D={shop:null,custs:[],led:[]};S.loaded=false;S.v='home';render()}
+  else{S.auth='out';S.page='landing';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}D={shop:null,custs:[],led:[]};S.loaded=false;S.v='home';render()}
 });
 checkGoogle();
+parseHash();
 render();
 </script>
 </body>

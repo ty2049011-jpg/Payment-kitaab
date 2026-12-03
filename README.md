@@ -24,6 +24,8 @@ Multi-tenant udhaar/khata app for small Indian shops. Frontend is a single stati
 ## Roadmap
 1. ✅ Schema, RLS, auth, shop onboarding, tests
 2. ✅ Customers, udhaar, payments, ledger, manual WhatsApp
+   - ✅ Separate pages with their own URLs (`#/home`, `#/customers`, `#/customers/<id>`, `#/ledger`, `#/ledger/<id>`, `#/daybook`, `#/monthly`, `#/reminders`) – browser back button works
+   - ✅ Accounting views: Party-wise Trial Balance, customer Account Statement (Dr/Cr, running balance, opening/closing), Day Book, Monthly summary
    - ✅ English / Hinglish language toggle (customer WhatsApp messages follow the chosen language)
    - ✅ Per-customer Payment History (date filters, balance after each payment, WhatsApp receipt, reversal/undo)
 3. Pagination, PDF statements, Storage
@@ -46,3 +48,6 @@ The button is built in and **stays hidden until the Google provider is enabled**
    - Authorized JavaScript origin: your live site (e.g. `https://paymenthisaab.netlify.app`)
 2. Supabase Dashboard → Authentication → Providers → **Google** → enable, paste Client ID and Client Secret, save.
 3. Make sure Site URL / Redirect URLs (see Auth troubleshooting) include your live site.
+
+## Accounting convention
+Customers are debtors. Udhaar given = **Debit (Dr)**, payment received = **Credit (Cr)**. Balance is shown as `Dr` (customer owes) or `Cr`. Reversals are posted on the opposite side, so the original entry and its reversal both stay visible in statements (audit trail) and the running balance stays correct.
