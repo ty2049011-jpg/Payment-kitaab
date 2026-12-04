@@ -26,6 +26,7 @@ Multi-tenant udhaar/khata app for small Indian shops. Frontend is a single stati
 2. ✅ Customers, udhaar, payments, ledger, manual WhatsApp
    - ✅ Separate pages with their own URLs (`#/home`, `#/customers`, `#/customers/<id>`, `#/ledger`, `#/ledger/<id>`, `#/daybook`, `#/monthly`, `#/reminders`) – browser back button works
    - ✅ Accounting views: Party-wise Trial Balance, customer Account Statement (Dr/Cr, running balance, opening/closing), Day Book, Monthly summary
+   - ✅ Dashboard redesign: green sidebar (desktop) + top header, gradient stat cards, Daily/Monthly/Yearly period tabs, summary bar chart, due-payments panel
    - ✅ English / Hinglish language toggle (customer WhatsApp messages follow the chosen language)
    - ✅ Per-customer Payment History (date filters, balance after each payment, WhatsApp receipt, reversal/undo)
 3. Pagination, PDF statements, Storage

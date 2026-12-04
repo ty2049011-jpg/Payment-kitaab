@@ -75,7 +75,30 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 4px;b
 .pv{max-width:340px;margin:22px auto 0;text-align:left;box-shadow:0 12px 32px rgba(15,31,61,.10)}
 section.l{margin-top:34px}section.l>h2{text-align:center;font-size:22px;margin-bottom:12px}
 @media(prefers-reduced-motion:no-preference){.hero>*,.feat .card{animation:fade .5s ease both}@keyframes fade{from{opacity:0;transform:translateY(8px)}}}
-@media print{nav,.noprint,#sh,#toast{display:none!important}#app{padding:0;max-width:none}}
+#app.in{max-width:none;padding:0 0 calc(90px + env(safe-area-inset-bottom,0px))}
+.shell{display:flex;min-height:100vh}.main{flex:1;min-width:0}.page{padding:14px;max-width:1180px;margin:0 auto}
+.side{display:none;width:236px;flex:0 0 236px;background:#0b5d4a;color:#fff;padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto;flex-direction:column}
+.side .brand{font-weight:700;font-size:20px;padding:6px 12px 12px}.side .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8fcab8;padding:14px 12px 4px}
+.side .mi{display:flex;gap:10px;align-items:center;width:100%;font:inherit;color:#d6efe6;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
+.side .mi.on,.side .mi:hover{background:rgba(255,255,255,.15);color:#fff}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0b5d4a;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:4}
+.topbar .brand{font-weight:700;font-size:17px}.topbar .pillb{background:rgba(255,255,255,.15);border-radius:99px;padding:5px 12px;font-size:14px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .lg{font:inherit;font-size:13px;font-weight:600;color:#fff;background:none;border:1.5px solid rgba(255,255,255,.5);border-radius:99px;padding:4px 12px;cursor:pointer}
+.avatar{width:34px;height:34px;border-radius:50%;background:#fff;color:#0b5d4a;display:grid;place-items:center;font:inherit;font-weight:700;border:0;cursor:pointer}
+.av{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--g);display:grid;place-items:center;font-weight:700}
+.pdbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.pdbar>button{font:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;width:34px;height:34px;cursor:pointer}
+.seg{display:flex;margin-left:auto;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--card);color:var(--mut);padding:7px 12px;cursor:pointer}.seg button.on{background:var(--g);color:#fff}
+.dash{display:grid;gap:16px}.gg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.gc{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#fff;border-radius:14px;padding:14px;min-height:84px;min-width:0}
+.gc b{display:block;font-size:clamp(15px,4.2vw,24px);font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}.gc span{font-size:12px;opacity:.92}.gc i{font-style:normal;font-size:20px;background:rgba(255,255,255,.2);border-radius:50%;width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px}
+.pk{background:linear-gradient(135deg,#ec4899,#be3a85)}.pp{background:linear-gradient(135deg,#8b5cf6,#5b3fd6)}.bl{background:linear-gradient(135deg,#3b82f6,#2563eb)}.gr{background:linear-gradient(135deg,#16a34a,#0e8a55)}.rd{background:linear-gradient(135deg,#ef4444,#c0392b)}.tl{background:linear-gradient(135deg,#0f766e,#0b5d56)}
+.chart{display:flex;gap:8px;height:190px;margin-top:10px}.yax{display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--mut);text-align:right;min-width:44px}
+.plot{flex:1;display:flex;justify-content:space-around;align-items:flex-end;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%)}
+.bc{width:22%;height:100%;display:flex;align-items:flex-end}.bc i{width:100%;border-radius:6px 6px 0 0;min-height:2px;transition:height .4s}
+.xl{display:flex;justify-content:space-around;margin-left:52px;font-size:12px;color:var(--mut);margin-top:4px}
+.qaw{display:block}
+@media(min-width:900px){.side{display:flex}.topbar .brand{display:none}nav.bn{display:none}.page{padding:20px 26px}.dash{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.qaw{display:none}}
+@media print{.side,.topbar{display:none!important}.shell{display:block}nav,.noprint,#sh,#toast{display:none!important}#app{padding:0;max-width:none}}
 </style>
 </head>
 <body>
@@ -128,6 +151,7 @@ function go(v,cid){const h='#/'+(v==='prof'?'customers/'+cid:v==='ledger'&&cid?'
   if(location.hash===h){parseHash();render()}else location.hash=h;window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{parseHash();render()});
 function render0(){
+  window.__shell=false;$('#app').className='';
   if(S.auth==='loading'||(S.auth==='in'&&!S.loaded)){$('#app').innerHTML='<div style="text-align:center;margin-top:30vh"><h1 class="ok">SmartKhata</h1><p class="mut">Load ho raha hai…</p></div>';return}
   if(S.auth==='recover'){$('#app').innerHTML=recoverView();return}
   if(S.auth!=='in'){$('#app').innerHTML=S.page==='landing'?landing():authView();return}
@@ -135,7 +159,7 @@ function render0(){
   if(!D.shop){$('#app').innerHTML=onboard();return}
   const V={home:home,cust:custList,prof:profile,ledger:ledger,daybook:daybook,monthly:monthly,remind:remind}[S.v]();
   const n=(k,i,l)=>`<button class="${(S.v===k||(k==='cust'&&S.v==='prof')||(k==='ledger'&&(S.v==='daybook'||S.v==='monthly')))?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`;
-  $('#app').innerHTML=V+`<nav class="noprint"><div>${n('home','🏠','Home')}${n('cust','👥','Grahak')}<button class="plus" onclick="udhaarForm()" aria-label="Udhaar jodein"><span>+</span></button>${n('ledger','📒','Hisaab')}${n('remind','💬','Yaad')}</div></nav>`;
+  $('#app').className='in';window.__shell=true;$('#app').innerHTML=shell(V)+`<nav class="noprint bn"><div>${n('home','🏠','Home')}${n('cust','👥','Grahak')}<button class="plus" onclick="udhaarForm()" aria-label="Udhaar jodein"><span>+</span></button>${n('ledger','📒','Hisaab')}${n('remind','💬','Yaad')}</div></nav>`;
 }
 
 /* ---- onboarding ---- */
@@ -158,28 +182,46 @@ async function regShop(){
   toast('Dukaan register ho gayi');S.loaded=false;render();loadAll();
 }
 
-/* ---- home ---- */
+/* ---- app shell: sidebar (desktop), top header, bottom nav (mobile) ---- */
+function shell(V){
+  const it=(k,i,l,on)=>`<button class="mi ${on?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`,v=S.v;
+  const side=`<aside class="side noprint"><div class="brand">📒 SmartKhata</div><div class="grp">Khata</div>${it('home','🏠','Dashboard',v==='home')}${it('cust','👥','Grahak',v==='cust'||v==='prof')}${it('ledger','📒','Party khata',v==='ledger')}${it('daybook','📅','Day Book',v==='daybook')}${it('monthly','🗓','Monthly',v==='monthly')}${it('remind','💬','Yaad dilao',v==='remind')}
+<div class="grp">Quick</div><button class="mi" onclick="udhaarForm()"><span>🧾</span>Naya udhaar</button><button class="mi" onclick="payForm()"><span>💰</span>Payment darj karein</button><button class="mi" onclick="custForm()"><span>👤</span>Naya grahak</button><div style="flex:1"></div><button class="mi" onclick="logout()"><span>⏻</span>Logout</button></aside>`;
+  const ini=(D.shop.owner||'?').trim().charAt(0).toUpperCase();
+  const top=`<header class="topbar noprint"><span class="brand">📒 SmartKhata</span><span class="pillb">🏪 ${esc(D.shop.name)}</span><span style="display:flex;gap:8px;align-items:center"><button class="lg" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button><button class="avatar" title="Logout" aria-label="Logout" onclick="logout()">${esc(ini)}</button></span></header>`;
+  return`<div class="shell">${side}<div class="main">${top}<div class="page">${V}</div></div></div>`}
+
+/* ---- home (dashboard) ---- */
+const short=p=>{const r=p/100,a=Math.abs(r),f=(x,u)=>(x).toFixed(1).replace(/\.0$/,'')+u;return'₹'+(a>=1e7?f(r/1e7,'Cr'):a>=1e5?f(r/1e5,'L'):a>=1e3?f(r/1e3,'K'):Math.round(r))};
+function pdRange(){const a=S.pa||ymd(),y=a.slice(0,4),m=a.slice(0,7),k=S.pd||'month';
+  if(k==='day')return[a,a,fmt(a)];if(k==='year')return[y+'-01-01',y+'-12-31',y];return[m+'-01',m+'-31',MN[+m.slice(5)-1]+' '+y]}
+function pdShift(n){const a=new Date((S.pa||ymd())+'T00:00:00'),k=S.pd||'month';
+  if(k==='day')a.setDate(a.getDate()+n);else if(k==='year')a.setFullYear(a.getFullYear()+n);else{a.setDate(1);a.setMonth(a.getMonth()+n)}S.pa=ymd(a);render()}
 function home(){
-  const t=ymd(),wk=addDays(7);let tU=0,tP=0,out=0,ov=0,td=0,tdn=new Set(),up=0,dueList=[];
-  D.custs.forEach(c=>{const a=account(c.id);tU+=a.total;tP+=a.paid;out+=a.bal;a.ud.forEach(u=>{if(u.rem<=0)return;if(u.due<t)ov+=u.rem;else if(u.due===t){td+=u.rem;tdn.add(c.id)}else if(u.due<=wk)up+=u.rem;if(u.due<=wk)dueList.push({c,u})})});
-  const R=revd(),act=D.led.filter(e=>e.type!=='reversal'&&!R.has(e.id));
-  const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(ymd(d).slice(0,7))}
-  const mu=ms.map(m=>act.filter(e=>e.type==='udhaar'&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0)),mp=ms.map(m=>act.filter(e=>e.type==='payment'&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0));
-  const mx=Math.max(1,...mu,...mp),mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const recent=[...D.led].reverse().slice(0,5);
+  const t=ymd(),wk=addDays(7),[f,to,lab]=pdRange(),R=revd(),act=D.led.filter(e=>e.type!=='reversal'&&!R.has(e.id)),inP=e=>e.date>=f&&e.date<=to;
+  const given=act.filter(e=>e.type==='udhaar'&&inP(e)).reduce((a,e)=>a+e.amt,0),got=act.filter(e=>e.type==='payment'&&inP(e)).reduce((a,e)=>a+e.amt,0);
+  const outP=D.led.filter(e=>e.date<=to).reduce((a,e)=>a+eff(e),0),totCredit=act.filter(e=>e.type==='udhaar').reduce((a,e)=>a+e.amt,0);
+  let ov=0,td=0,up=0,pend=0;const tdn=new Set(),dueList=[];
+  D.custs.forEach(c=>{const a=account(c.id);if(a.bal>0)pend++;a.ud.forEach(u=>{if(u.rem<=0)return;if(u.due<t)ov+=u.rem;else if(u.due===t){td+=u.rem;tdn.add(c.id)}else if(u.due<=wk)up+=u.rem;if(u.due<=wk)dueList.push({c,u})})});
   dueList.sort((a,b)=>a.u.due<b.u.due?-1:1);
-  const empty=!D.custs.length;
-  return`<div class="top"><div><h1>Namaste, ${esc(D.shop.owner)} 🙏</h1><div class="mut">${esc(D.shop.name)} · ID ${esc(D.shop.id)}</div></div><button class="btn o sm" onclick="logout()">Logout</button></div>
-<div class="grid"><div class="card stat hero"><span class="mut">Baaki Hisaab (Outstanding)</span><b>${inr(out)}</b></div>
-<div class="card stat"><span class="mut">Total Udhaar</span><b>${inr(tU)}</b></div><div class="card stat"><span class="mut">Mila (Received)</span><b class="ok">${inr(tP)}</b></div>
-<div class="card stat"><span class="mut">Overdue</span><b class="bad">${inr(ov)}</b></div><div class="card stat"><span class="mut">Aaj due (${tdn.size})</span><b class="warn">${inr(td)}</b></div>
-<div class="card stat"><span class="mut">Agle 7 din</span><b>${inr(up)}</b></div><div class="card stat"><span class="mut">Total Grahak</span><b>${D.custs.length}</b></div></div>
-<h2>Jaldi karein (Quick Actions)</h2><div class="qa"><button onclick="custForm()"><span>👤</span>Grahak</button><button onclick="udhaarForm()"><span>🧾</span>Udhaar</button><button onclick="payForm()"><span>💰</span>Payment</button><button onclick="go('ledger')"><span>📒</span>Ledger</button></div>
-${empty?`<div class="card" style="margin-top:16px;text-align:center"><h3>Abhi koi grahak nahi hai</h3><p class="mut">Pehla grahak jodein, phir udhaar likhein.</p><button class="btn" onclick="custForm()">Grahak jodein</button></div>`:`
-<h2>Mahine ka hisaab (6 mahine)</h2><div class="card"><div class="mut"><span class="bad">■</span> Udhaar &nbsp; <span class="ok">■</span> Collection</div><div class="bars">${ms.map((m,i)=>`<div><div class="p"><i style="height:${mu[i]/mx*100}%;background:var(--red)"></i><i style="height:${mp[i]/mx*100}%;background:var(--g)"></i></div>${mn[+m.slice(5)-1]}</div>`).join('')}</div></div>
-<h2>Upcoming payments</h2><div class="card">${dueList.length?dueList.slice(0,5).map(x=>`<div class="row" onclick="go('prof','${x.c.id}')"><div><b>${esc(x.c.name)}</b><span class="mut">Due ${fmt(x.u.due)}</span></div><div style="text-align:right"><b>${inr(x.u.rem)}</b>${pillH(status(x.u))}</div></div>`).join(''):'<div class="mut">Agle 7 din mein koi due nahi.</div>'}</div>
-<h2>Recent transactions</h2><div class="card">${recent.length?recent.map(e=>{const c=cust(e.c);return`<div class="row"><div><b>${esc(c?c.name:'')}</b><span class="mut">${fmt(e.date)} · ${e.type==='udhaar'?'Udhaar':e.type==='payment'?'Payment':'Reversal'}</span></div><b class="${eff(e)>0?'bad':'ok'}">${eff(e)>0?'+':'−'}${inr(Math.abs(eff(e)))}</b></div>`}).join(''):'<div class="mut">Abhi koi entry nahi.</div>'}</div>`}`;
-}
+  const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(ymd(d).slice(0,7))}
+  const mu=ms.map(m=>act.filter(e=>e.type==='udhaar'&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0)),mp=ms.map(m=>act.filter(e=>e.type==='payment'&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0)),mx6=Math.max(1,...mu,...mp);
+  const vals=[[got,'var(--g)','Mila'],[given,'#ef4444','Udhaar diya'],[Math.max(outP,0),'#0f766e','Balance']],mx=Math.max(1,...vals.map(v=>v[0]));
+  const gc=(c,l,v,i)=>`<div class="gc ${c}"><div><b>${v}</b><span>${l}</span></div><i>${i}</i></div>`;
+  const recent=[...D.led].reverse().slice(0,5),empty=!D.custs.length,pk=(S.pd||'month');
+  const dueCard=`<div class="card"><div class="row" style="padding-top:0"><h3>Due payments</h3><a class="mut" href="#/reminders">Sab dekhein</a></div>${dueList.length?dueList.slice(0,7).map(x=>`<div class="row" onclick="go('prof','${x.c.id}')"><span class="av">${esc(x.c.name.charAt(0).toUpperCase())}</span><div style="flex:1"><b>${esc(x.c.name)}</b><span class="mut">Due ${fmt(x.u.due)}</span></div><div style="text-align:right"><b>${inr(x.u.rem)}</b>${pillH(status(x.u))}</div></div>`).join(''):'<div class="mut" style="padding-top:8px">Agle 7 din mein koi due nahi.</div>'}</div>`;
+  return`<div class="top"><div><h1>Namaste, ${esc(D.shop.owner)} 🙏</h1><div class="mut">Shop ID: ${esc(D.shop.id)}</div></div></div>
+<div class="pdbar noprint"><button onclick="pdShift(-1)" aria-label="Previous">◀</button><b>${esc(lab)}</b><button onclick="pdShift(1)" aria-label="Next">▶</button><div class="seg">${[['day','Daily'],['month','Monthly'],['year','Yearly']].map(x=>`<button class="${pk===x[0]?'on':''}" onclick="S.pd='${x[0]}';S.pa=S.pa||ymd();render()">${x[1]}</button>`).join('')}</div></div>
+${empty?`<div class="card" style="text-align:center"><h3>Abhi koi grahak nahi hai</h3><p class="mut">Pehla grahak jodein, phir udhaar likhein.</p><button class="btn" onclick="custForm()">Grahak jodein</button></div>`:`
+<div class="dash"><div>
+<div class="gg">${gc('pk','Total Grahak',D.custs.length,'👥')}${gc('pp','Baaki wale grahak',pend,'⏳')}${gc('bl','Total Udhaar',inr(totCredit),'🧾')}</div>
+<div class="gg">${gc('gr','Mila (Received)',inr(got),'✅')}${gc('rd','Udhaar diya',inr(given),'📤')}${gc('tl','Baaki Hisaab (Outstanding)',inr(outP),'💼')}</div>
+<div class="gg"><div class="card stat"><span class="mut">Overdue</span><b class="bad">${inr(ov)}</b></div><div class="card stat"><span class="mut">Aaj due (${tdn.size})</span><b class="warn">${inr(td)}</b></div><div class="card stat"><span class="mut">Agle 7 din</span><b>${inr(up)}</b></div></div>
+<div class="card"><h3>Is period ka hisaab</h3><div class="chart"><div class="yax">${[4,3,2,1,0].map(i=>`<span>${short(mx*i/4)}</span>`).join('')}</div><div class="plot">${vals.map(v=>`<div class="bc"><i style="height:${v[0]/mx*100}%;background:${v[1]}"></i></div>`).join('')}</div></div><div class="xl">${vals.map(v=>`<span>${v[2]}</span>`).join('')}</div></div>
+<h2>Mahine ka hisaab (6 mahine)</h2><div class="card"><div class="mut"><span class="bad">■</span> Udhaar &nbsp; <span class="ok">■</span> Collection</div><div class="bars">${ms.map((m,i)=>`<div><div class="p"><i style="height:${mu[i]/mx6*100}%;background:var(--red)"></i><i style="height:${mp[i]/mx6*100}%;background:var(--g)"></i></div>${MN[+m.slice(5)-1]}</div>`).join('')}</div></div>
+</div><div>${dueCard}</div></div>
+<div class="qaw"><h2>Jaldi karein (Quick Actions)</h2><div class="qa"><button onclick="custForm()"><span>👤</span>Grahak</button><button onclick="udhaarForm()"><span>🧾</span>Udhaar</button><button onclick="payForm()"><span>💰</span>Payment</button><button onclick="go('ledger')"><span>📒</span>Ledger</button></div></div>
+<h2>Recent transactions</h2><div class="card">${recent.length?recent.map(e=>{const c=cust(e.c);return`<div class="row"><div><b>${esc(c?c.name:'')}</b><span class="mut">${fmt(e.date)} · ${e.type==='udhaar'?'Udhaar':e.type==='payment'?'Payment':'Reversal'}</span></div><b class="${eff(e)>0?'bad':'ok'}">${eff(e)>0?'+':'−'}${inr(Math.abs(eff(e)))}</b></div>`}).join(''):'<div class="mut">Abhi koi entry nahi.</div>'}</div>`}`}
 
 /* ---- customers ---- */
 function custList(){
@@ -468,7 +510,7 @@ const EN={
 "Sirf 4 kadam mein shuru":"Get started in 4 steps","Dukaan register karein":"Register your shop","Naam, pata aur mobile number – bas ek minute.":"Name, address and mobile number — just a minute.","Naam aur WhatsApp number likhein.":"Enter name and WhatsApp number.",
 "Udhaar likhein":"Record credit","Samaan, rate aur due date ke saath.":"With items, rates and due date.","Payment lein aur hisaab dekhein":"Collect payment and view the ledger","Poora ya partial payment darj karein, balance apne aap update.":"Record full or partial payments; the balance updates automatically.",
 "Har tarah ki chhoti dukaan ke liye":"For every kind of small shop","Kirana · Medical · Hardware · Kapde · Grocery · General store":"Grocery (Kirana) · Medical · Hardware · Clothing · General stores","Jald aa raha hai":"Coming soon","Automatic WhatsApp reminders aur PDF statements":"Automatic WhatsApp reminders and PDF statements","Aaj hi apna khata digital karein":"Take your ledger digital today",
-"Google login abhi chalu nahi hai. Email se login karein.":"Google sign-in is not enabled yet. Please use email to log in.","Party khata":"Party Ledger","Party-wise baaki (Trial Balance)":"Party-wise Outstanding (Trial Balance)","Udhaar (Dr)":"Credit given (Dr)","Jama (Cr)":"Received (Cr)","Abhi koi hisaab nahi":"No accounts yet","Pehla udhaar likhne par party-wise hisaab yahan dikhega.":"The party-wise summary will appear here after your first credit entry.","Dr = Udhaar diya, Cr = Payment mila":"Dr = credit given (udhaar), Cr = payment received","Din-wise hisaab (sabhi grahak)":"Date-wise transactions (all customers)","Mahine-wise hisaab":"Month-wise summary","Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
+"Google login abhi chalu nahi hai. Email se login karein.":"Google sign-in is not enabled yet. Please use email to log in.","Party khata":"Party Ledger","Party-wise baaki (Trial Balance)":"Party-wise Outstanding (Trial Balance)","Udhaar (Dr)":"Credit given (Dr)","Jama (Cr)":"Received (Cr)","Abhi koi hisaab nahi":"No accounts yet","Pehla udhaar likhne par party-wise hisaab yahan dikhega.":"The party-wise summary will appear here after your first credit entry.","Dr = Udhaar diya, Cr = Payment mila":"Dr = credit given (udhaar), Cr = payment received","Din-wise hisaab (sabhi grahak)":"Date-wise transactions (all customers)","Mahine-wise hisaab":"Month-wise summary","Yaad dilao":"Reminders","Naya udhaar":"New credit entry","Khata":"Books","Udhaar diya":"Credit given","Is period ka hisaab":"Summary for this period","Sab dekhein":"View all","Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
 };
 const PAT=[[/^Baaki: (.*)$/,"Balance: $1"],[/^Baad mein baaki: (.*)$/,"Balance after: $1"],[/^Raashi baaki \((.*)\) se zyada nahi ho sakti$/,"Amount cannot exceed the balance ($1)"],[/^Aaj (\d+) grahak ka payment due hai$/,"$1 customers have payments due today"],[/^Aaj due \((\d+)\)$/,"Due today ($1)"],[/^Kul (.*)\. Neeche se WhatsApp reminder bhejein\.$/,"Total $1. Send WhatsApp reminders below."],[/^Namaste, (.*) 🙏$/,"Hello, $1 🙏"],[/^(\d{2}\/\d{2}\/\d{4}) · Udhaar$/,"$1 · Credit"]];
 function trText(s){if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let v=EN[k];if(v===undefined)for(const[r,x]of PAT)if(r.test(k)){v=k.replace(r,x);break}return v===undefined||v===k?s:s.replace(k,()=>v)}
@@ -476,7 +518,7 @@ function trNode(root){if(LANG!=='en'||!root)return;const w=document.createTreeWa
   ns.forEach(n=>{if(n.parentNode&&/^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(n.parentNode.nodeName))return;const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
   if(root.querySelectorAll)root.querySelectorAll('[placeholder]').forEach(e=>{const o=e.getAttribute('placeholder'),v=trText(o);if(v!==o)e.setAttribute('placeholder',v)})}
 function setLang(){LANG=LANG==='en'?'hi':'en';try{localStorage.setItem('sk_lang',LANG)}catch(e){}document.documentElement.lang=LANG==='en'?'en':'hi';closeSheet();render()}
-function render(){render0();const a=$('#app');if(a&&!(S.auth==='out'&&S.page==='landing'))a.insertAdjacentHTML('afterbegin',`<div class="noprint" style="text-align:right;margin-bottom:6px"><button class="btn o sm" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button></div>`);trNode(a)}
+function render(){render0();const a=$('#app');if(a&&!window.__shell&&!(S.auth==='out'&&S.page==='landing'))a.insertAdjacentHTML('afterbegin',`<div class="noprint" style="text-align:right;margin-bottom:6px"><button class="btn o sm" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button></div>`);trNode(a)}
 new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(m.type==='characterData')trNode(m.target.parentNode);else m.addedNodes.forEach(n=>trNode(n.nodeType===1?n:n.parentNode))})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev==='PASSWORD_RECOVERY'){S.auth='recover';render();return}
