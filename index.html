@@ -97,7 +97,22 @@ section.l{margin-top:34px}section.l>h2{text-align:center;font-size:22px;margin-b
 .bc{width:22%;height:100%;display:flex;align-items:flex-end}.bc i{width:100%;border-radius:6px 6px 0 0;min-height:2px;transition:height .4s}
 .xl{display:flex;justify-content:space-around;margin-left:52px;font-size:12px;color:var(--mut);margin-top:4px}
 .qaw{display:block}
-@media(min-width:900px){.side{display:flex}.topbar .brand{display:none}nav.bn{display:none}.page{padding:20px 26px}.dash{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.qaw{display:none}}
+@media(min-width:900px){.side{display:flex}nav.bn{display:none}.page{padding:20px 26px}.dash{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.qaw{display:none}}
+:root{--mint:#e7f6f0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mint:#0c1b19}}
+.shell{display:flex;min-height:calc(100vh - 56px);align-items:flex-start}
+.side{top:56px;height:calc(100vh - 56px);padding-top:12px}
+.main{background:var(--mint);min-height:calc(100vh - 56px)}
+.topbar{height:56px;gap:10px}.topbar .brand{font-size:19px;white-space:nowrap}
+.bell{position:relative;font:inherit;font-size:18px;background:none;border:0;color:#fff;cursor:pointer;padding:4px 6px}
+.bell i{position:absolute;top:-2px;right:-2px;background:#ef4444;color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:99px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 3px}
+.pdbar{justify-content:flex-start}.seg{margin-left:6px}.pdbar b{min-width:112px;text-align:center}
+.gc.lv{min-height:70px}.gc.lv>div{display:flex;flex-direction:column-reverse}.gc.lv span{font-size:13px;margin-bottom:2px}
+.lgd{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;margin-bottom:6px}.lgd span{display:flex;align-items:center;gap:6px}.lgd i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.bc{position:relative}.bc em{position:absolute;left:-10px;right:-10px;text-align:center;font-style:normal;font-size:11px;font-weight:600;color:var(--mut);padding-bottom:3px}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:700;background:linear-gradient(90deg,#f1e3c0,#c9ecdf);color:#1b2b3f}.ph a{font-size:13px;font-weight:600;color:#0b5d4a}
+.av2{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#fde3c4;color:#b45309;display:grid;place-items:center;font-weight:700;border:2px solid #f6c98f}
+.pl{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}.pl span{font-size:11px;font-weight:600;color:#fff;border-radius:6px;padding:1px 8px}.pl .c1{background:#ec4899}.pl .c2{background:#7c5ce0}
 @media print{.side,.topbar{display:none!important}.shell{display:block}nav,.noprint,#sh,#toast{display:none!important}#app{padding:0;max-width:none}}
 </style>
 </head>
@@ -184,17 +199,18 @@ async function regShop(){
 
 /* ---- app shell: sidebar (desktop), top header, bottom nav (mobile) ---- */
 function shell(V){
-  const it=(k,i,l,on)=>`<button class="mi ${on?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`,v=S.v;
-  const side=`<aside class="side noprint"><div class="brand">📒 SmartKhata</div><div class="grp">Khata</div>${it('home','🏠','Dashboard',v==='home')}${it('cust','👥','Grahak',v==='cust'||v==='prof')}${it('ledger','📒','Party khata',v==='ledger')}${it('daybook','📅','Day Book',v==='daybook')}${it('monthly','🗓','Monthly',v==='monthly')}${it('remind','💬','Yaad dilao',v==='remind')}
+  const it=(k,i,l,on)=>`<button class="mi ${on?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`,v=S.v,t=ymd();
+  let n=0;D.custs.forEach(c=>{if(account(c.id).ud.some(u=>u.rem>0&&u.due<=t))n++});
+  const side=`<aside class="side noprint"><div class="grp">Khata</div>${it('home','🏠','Dashboard',v==='home')}${it('cust','👥','Grahak',v==='cust'||v==='prof')}${it('ledger','📒','Party khata',v==='ledger')}${it('daybook','📅','Day Book',v==='daybook')}${it('monthly','🗓','Monthly',v==='monthly')}${it('remind','💬','Yaad dilao',v==='remind')}
 <div class="grp">Quick</div><button class="mi" onclick="udhaarForm()"><span>🧾</span>Naya udhaar</button><button class="mi" onclick="payForm()"><span>💰</span>Payment darj karein</button><button class="mi" onclick="custForm()"><span>👤</span>Naya grahak</button><div style="flex:1"></div><button class="mi" onclick="logout()"><span>⏻</span>Logout</button></aside>`;
   const ini=(D.shop.owner||'?').trim().charAt(0).toUpperCase();
-  const top=`<header class="topbar noprint"><span class="brand">📒 SmartKhata</span><span class="pillb">🏪 ${esc(D.shop.name)}</span><span style="display:flex;gap:8px;align-items:center"><button class="lg" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button><button class="avatar" title="Logout" aria-label="Logout" onclick="logout()">${esc(ini)}</button></span></header>`;
-  return`<div class="shell">${side}<div class="main">${top}<div class="page">${V}</div></div></div>`}
+  const top=`<header class="topbar noprint"><span class="brand">📒 SmartKhata</span><span class="pillb">🏪 ${esc(D.shop.name)}</span><span style="display:flex;gap:8px;align-items:center"><button class="lg" onclick="setLang()">${LANG==='en'?'Hinglish':'English'}</button><button class="bell" onclick="go('remind')" aria-label="Reminders">🔔${n?`<i>${n}</i>`:''}</button><button class="avatar" title="Logout" aria-label="Logout" onclick="logout()">${esc(ini)}</button></span></header>`;
+  return`${top}<div class="shell">${side}<div class="main"><div class="page">${V}</div></div></div>`}
 
 /* ---- home (dashboard) ---- */
 const short=p=>{const r=p/100,a=Math.abs(r),f=(x,u)=>(x).toFixed(1).replace(/\.0$/,'')+u;return'₹'+(a>=1e7?f(r/1e7,'Cr'):a>=1e5?f(r/1e5,'L'):a>=1e3?f(r/1e3,'K'):Math.round(r))};
 function pdRange(){const a=S.pa||ymd(),y=a.slice(0,4),m=a.slice(0,7),k=S.pd||'month';
-  if(k==='day')return[a,a,fmt(a)];if(k==='year')return[y+'-01-01',y+'-12-31',y];return[m+'-01',m+'-31',MN[+m.slice(5)-1]+' '+y]}
+  if(k==='day')return[a,a,fmt(a)];if(k==='year')return[y+'-01-01',y+'-12-31',y];return[m+'-01',m+'-31',MNF[+m.slice(5)-1]+'-'+y]}
 function pdShift(n){const a=new Date((S.pa||ymd())+'T00:00:00'),k=S.pd||'month';
   if(k==='day')a.setDate(a.getDate()+n);else if(k==='year')a.setFullYear(a.getFullYear()+n);else{a.setDate(1);a.setMonth(a.getMonth()+n)}S.pa=ymd(a);render()}
 function home(){
@@ -206,18 +222,18 @@ function home(){
   dueList.sort((a,b)=>a.u.due<b.u.due?-1:1);
   const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(ymd(d).slice(0,7))}
   const mu=ms.map(m=>act.filter(e=>e.type==='udhaar'&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0)),mp=ms.map(m=>act.filter(e=>e.type==='payment'&&e.date.startsWith(m)).reduce((a,e)=>a+e.amt,0)),mx6=Math.max(1,...mu,...mp);
-  const vals=[[got,'var(--g)','Mila'],[given,'#ef4444','Udhaar diya'],[Math.max(outP,0),'#0f766e','Balance']],mx=Math.max(1,...vals.map(v=>v[0]));
+  const vals=[[got,'linear-gradient(#22c55e,#15803d)','Mila'],[given,'linear-gradient(#ef4444,#b91c1c)','Udhaar diya'],[Math.max(outP,0),'linear-gradient(#0f766e,#064e3b)','Balance']],mx=Math.max(1,...vals.map(v=>v[0]));
   const gc=(c,l,v,i)=>`<div class="gc ${c}"><div><b>${v}</b><span>${l}</span></div><i>${i}</i></div>`;
   const recent=[...D.led].reverse().slice(0,5),empty=!D.custs.length,pk=(S.pd||'month');
-  const dueCard=`<div class="card"><div class="row" style="padding-top:0"><h3>Due payments</h3><a class="mut" href="#/reminders">Sab dekhein</a></div>${dueList.length?dueList.slice(0,7).map(x=>`<div class="row" onclick="go('prof','${x.c.id}')"><span class="av">${esc(x.c.name.charAt(0).toUpperCase())}</span><div style="flex:1"><b>${esc(x.c.name)}</b><span class="mut">Due ${fmt(x.u.due)}</span></div><div style="text-align:right"><b>${inr(x.u.rem)}</b>${pillH(status(x.u))}</div></div>`).join(''):'<div class="mut" style="padding-top:8px">Agle 7 din mein koi due nahi.</div>'}</div>`;
+  const dueCard=`<div class="card" style="padding:0;overflow:hidden"><div class="ph"><span>Due payments</span><a href="#/reminders">Sab dekhein</a></div><div style="padding:2px 14px 10px">${dueList.length?dueList.slice(0,7).map(x=>`<div class="row" onclick="go('prof','${x.c.id}')"><span class="av2">${esc(x.c.name.charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(x.c.name)}</b><div class="pl"><span class="c1">Due ${fmt(x.u.due)}</span><span class="c2">${inr(x.u.rem)}</span></div></div>${pillH(status(x.u))}</div>`).join(''):'<div class="mut" style="padding-top:10px">Agle 7 din mein koi due nahi.</div>'}</div></div>`;
   return`<div class="top"><div><h1>Namaste, ${esc(D.shop.owner)} 🙏</h1><div class="mut">Shop ID: ${esc(D.shop.id)}</div></div></div>
 <div class="pdbar noprint"><button onclick="pdShift(-1)" aria-label="Previous">◀</button><b>${esc(lab)}</b><button onclick="pdShift(1)" aria-label="Next">▶</button><div class="seg">${[['day','Daily'],['month','Monthly'],['year','Yearly']].map(x=>`<button class="${pk===x[0]?'on':''}" onclick="S.pd='${x[0]}';S.pa=S.pa||ymd();render()">${x[1]}</button>`).join('')}</div></div>
 ${empty?`<div class="card" style="text-align:center"><h3>Abhi koi grahak nahi hai</h3><p class="mut">Pehla grahak jodein, phir udhaar likhein.</p><button class="btn" onclick="custForm()">Grahak jodein</button></div>`:`
 <div class="dash"><div>
 <div class="gg">${gc('pk','Total Grahak',D.custs.length,'👥')}${gc('pp','Baaki wale grahak',pend,'⏳')}${gc('bl','Total Udhaar',inr(totCredit),'🧾')}</div>
-<div class="gg">${gc('gr','Mila (Received)',inr(got),'✅')}${gc('rd','Udhaar diya',inr(given),'📤')}${gc('tl','Baaki Hisaab (Outstanding)',inr(outP),'💼')}</div>
+<div class="gg">${gc('gr lv','Mila (Received)',inr(got),'✅')}${gc('rd lv','Udhaar diya',inr(given),'📤')}${gc('tl lv','Baaki Hisaab (Outstanding)',inr(outP),'💼')}</div>
 <div class="gg"><div class="card stat"><span class="mut">Overdue</span><b class="bad">${inr(ov)}</b></div><div class="card stat"><span class="mut">Aaj due (${tdn.size})</span><b class="warn">${inr(td)}</b></div><div class="card stat"><span class="mut">Agle 7 din</span><b>${inr(up)}</b></div></div>
-<div class="card"><h3>Is period ka hisaab</h3><div class="chart"><div class="yax">${[4,3,2,1,0].map(i=>`<span>${short(mx*i/4)}</span>`).join('')}</div><div class="plot">${vals.map(v=>`<div class="bc"><i style="height:${v[0]/mx*100}%;background:${v[1]}"></i></div>`).join('')}</div></div><div class="xl">${vals.map(v=>`<span>${v[2]}</span>`).join('')}</div></div>
+<div class="card"><div class="lgd">${vals.map(v=>`<span><i style="background:${v[1]}"></i>${v[2]}</span>`).join('')}</div><div class="chart"><div class="yax">${[4,3,2,1,0].map(i=>`<span>${short(mx*i/4)}</span>`).join('')}</div><div class="plot">${vals.map(v=>`<div class="bc"><i style="height:${v[0]/mx*100}%;background:${v[1]}"></i><em style="bottom:${v[0]/mx*100}%">${short(v[0])}</em></div>`).join('')}</div></div></div>
 <h2>Mahine ka hisaab (6 mahine)</h2><div class="card"><div class="mut"><span class="bad">■</span> Udhaar &nbsp; <span class="ok">■</span> Collection</div><div class="bars">${ms.map((m,i)=>`<div><div class="p"><i style="height:${mu[i]/mx6*100}%;background:var(--red)"></i><i style="height:${mp[i]/mx6*100}%;background:var(--g)"></i></div>${MN[+m.slice(5)-1]}</div>`).join('')}</div></div>
 </div><div>${dueCard}</div></div>
 <div class="qaw"><h2>Jaldi karein (Quick Actions)</h2><div class="qa"><button onclick="custForm()"><span>👤</span>Grahak</button><button onclick="udhaarForm()"><span>🧾</span>Udhaar</button><button onclick="payForm()"><span>💰</span>Payment</button><button onclick="go('ledger')"><span>📒</span>Ledger</button></div></div>
@@ -323,6 +339,7 @@ async function savePay(){
 /* Convention: customer = debtor. Udhaar given = Debit (Dr). Payment received = Credit (Cr). Reversals post on the opposite side. */
 const drOf=e=>{const v=eff(e);return v>0?v:0},crOf=e=>{const v=eff(e);return v<0?-v:0};
 const bal=v=>v===0?'₹0':inr(Math.abs(v))+(v>0?' Dr':' Cr');
+const MNF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function rangeOf(){const now=new Date(),t=ymd(),r=S.rng;let f='0000-00-00',to='9999-12-31';
   if(r==='today')f=to=t;else if(r==='7'){f=addDays(-6);to=t}else if(r==='month'){f=t.slice(0,8)+'01';to=t.slice(0,8)+'31'}
