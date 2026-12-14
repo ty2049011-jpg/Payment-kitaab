@@ -3,6 +3,17 @@
 Multi-tenant udhaar/khata app for small Indian shops. Frontend is a single static `index.html`
 (Supabase JS from CDN); backend is Supabase (Auth + Postgres + RLS).
 
+## What changed in v2 (upgrade)
+- Static, crawlable landing page (title, meta, canonical, Open Graph, JSON-LD, FAQ) + `robots.txt`, `sitemap.xml`, icons, share image, 404 page
+- Dark navy premium theme (light theme toggle), responsive dashboard with quick actions, overdue and recent customers
+- Customers list with total udhaar / received / last payment / next due and filters
+- WhatsApp reminder preview (editable) + reminder history (click-to-chat; never claims delivery)
+- Reports: daily/weekly/monthly collection, total udhaar, pending, customer-wise; CSV + PDF export
+- Data loading is paginated (no 1,000-row cap)
+- Tests: `node tests/app.test.js` (runs the real app script against stubs)
+- **Pending (needs approval):** `supabase/migrations/20261212000003_*.sql` (customer email + reminder history logging)
+- **Design only:** `docs/AUTOMATIC_REMINDERS.md`, `supabase/functions/send-reminders/` (needs WhatsApp Business Platform credentials)
+
 ## Structure
 - `index.html` – app (auth, shop registration, customers, udhaar, payments, ledger, reminders via wa.me)
 - `supabase/migrations/` – schema, RLS, triggers and RPCs (already applied to project `seqbrvphiymyvidldhxy`)
