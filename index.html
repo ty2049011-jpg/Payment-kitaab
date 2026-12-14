@@ -557,12 +557,12 @@ function authErr(e){const m=(e.message||'').toLowerCase(),c=e.code||'';
   if(m.includes('failed to fetch')||m.includes('network'))return 'Internet ya server se connection nahi ho paya. Dobara try karein.';
   return e.message||'Kuch gadbad ho gayi. Dobara try karein.'}
 function authView(){const m=S.mode,t={login:'Login',signup:'Naya account',forgot:'Password bhool gaye?'}[m];
-const pw=(id,l,ac)=>`<label>${l}<div style="position:relative"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" style="padding-right:84px"><button type="button" class="btn o sm" style="position:absolute;right:5px;top:9px;padding:3px 10px" onclick="togglePw()">Dikhayein</button></div></label>`;
+const pw=(id,l,ac)=>`<label>${l}<div style="position:relative"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" style="padding-right:84px"><button type="button" class="btn o sm" style="position:absolute;right:5px;top:9px;padding:3px 10px" onclick="togglePw()">Dikhayein</button></div></label>`;
 return`<div class="top"><h1 class="ok">SmartKhata</h1><button class="btn o sm" onclick="S.page='landing';render()">← Wapas</button></div><div class="card"><h2 style="margin-top:0">${t}</h2>${m!=='forgot'&&S.g?googleBtn()+'<div class="or">ya</div>':''}<p class="mut">Digital Udhaar & Khata – aapki dukaan ka hisaab.</p>
-<label>Email<input id="ae" type="email" autocomplete="email" autocapitalize="none" inputmode="email"></label>
+<label>Email<input id="ae" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email"></label>
 ${m!=='forgot'?pw('ap',m==='signup'?'Password (kam se kam 8 akshar)':'Password',m==='login'?'current-password':'new-password'):''}
 ${m==='signup'?pw('ap2','Password dobara likhein','new-password'):''}
-<div id="er" class="err">${esc(S.urlErr||'')}</div><div id="ok" class="ok" style="font-size:14px;margin-top:6px"></div>
+<div id="er" class="err">${esc(S.urlErr||'')}</div><div id="er2" class="mut" style="font-size:13px"></div><div id="ok" class="ok" style="font-size:14px;margin-top:6px"></div>
 <button class="btn" id="ab" style="width:100%;margin-top:14px" onclick="doAuth()">${{login:'Login karein',signup:'Account banayein',forgot:'Reset link bhejein'}[m]}</button>
 <div class="tools" style="margin-top:12px">${m!=='login'?`<button class="btn o sm" onclick="S.mode='login';S.urlErr='';render()">Login</button>`:''}${m!=='signup'?`<button class="btn o sm" onclick="S.mode='signup';S.urlErr='';render()">Naya account</button>`:''}${m==='login'?`<button class="btn o sm" onclick="S.mode='forgot';S.urlErr='';render()">Password bhool gaye?</button>`:''}</div></div>`}
 function togglePw(){['ap','ap2'].forEach(i=>{const x=$('#'+i);if(x)x.type=x.type==='password'?'text':'password'})}
@@ -573,14 +573,17 @@ async function doAuth(){
   if(!/^\S+@\S+\.\S+$/.test(e))return $('#er').textContent='Sahi email daalein';
   if(m!=='forgot'&&p.length<8)return $('#er').textContent='Password kam se kam 8 akshar ka rakhein';
   if(m==='signup'&&p!==$('#ap2').value)return $('#er').textContent='Dono password match nahi kar rahe. Dobara check karein.';
+  if(m==='signup'&&p!==p.trim())return $('#er').textContent='Password ke shuru ya ant mein space nahi hona chahiye.';
   busy=true;$('#ab').disabled=true;let r;
   try{
-    if(m==='login')r=await sb.auth.signInWithPassword({email:e,password:p});
+    if(m==='login'){r=await sb.auth.signInWithPassword({email:e,password:p});
+      // phone keyboards often add a trailing space; retry once with the trimmed password (still real Supabase auth)
+      if(r.error&&(r.error.code==='invalid_credentials')&&p!==p.trim())r=await sb.auth.signInWithPassword({email:e,password:p.trim()})}
     else if(m==='signup')r=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:backUrl()}});
     else r=await sb.auth.resetPasswordForEmail(e,{redirectTo:backUrl()});
   }catch(x){r={error:x}}
   busy=false;const b=$('#ab');if(b)b.disabled=false;
-  if(r.error){$('#er').textContent=authErr(r.error);if((r.error.code||'')==='email_not_confirmed')$('#ok').innerHTML='<button class="btn o sm" onclick="resendMail()">Verification email dobara bhejein</button>';return}
+  if(r.error){$('#er').textContent=authErr(r.error);if(m==='login'&&(r.error.code||'')==='invalid_credentials')$('#er2').textContent='Email jo aapne daala: '+e;if((r.error.code||'')==='email_not_confirmed')$('#ok').innerHTML='<button class="btn o sm" onclick="resendMail()">Verification email dobara bhejein</button>';return}
   if(m==='signup'){
     if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return $('#er').textContent=authErr({code:'user_already_exists'});
     if(!r.data.session)$('#ok').textContent='Verification email bhej diya. Inbox (aur Spam) mein link dabayein, phir yahin login karein.';
@@ -588,7 +591,7 @@ async function doAuth(){
   if(m==='forgot')$('#ok').textContent='Agar ye email registered hai to reset link bhej diya gaya hai. Inbox aur Spam dekhein.';
 }
 function recoverView(){return`<div class="top"><h1 class="ok">SmartKhata</h1></div><div class="card"><h2 style="margin-top:0">Naya password set karein</h2><label>Naya password<input id="np" type="password" autocomplete="new-password"></label><div id="er" class="err"></div><button class="btn" style="width:100%;margin-top:14px" onclick="doRecover()">Password badlein</button></div>`}
-async function doRecover(){const p=$('#np').value;if(p.length<8)return $('#er').textContent='Password kam se kam 8 akshar ka rakhein';const r=await sb.auth.updateUser({password:p});if(r.error)return $('#er').textContent=r.error.message;toast('Password badal gaya');S.auth='in';S.loaded=false;render();loadAll()}
+async function doRecover(){const p=$('#np').value;if(p.length<8)return $('#er').textContent='Password kam se kam 8 akshar ka rakhein';if(p!==p.trim())return $('#er').textContent='Password ke shuru ya ant mein space nahi hona chahiye.';const r=await sb.auth.updateUser({password:p});if(r.error)return $('#er').textContent=authErr(r.error);toast('Password badal gaya');S.auth='in';S.loaded=false;render();loadAll()}
 async function logout(){await sb.auth.signOut()}
 async function fa(t,c,ord){const out=[];for(let i=0;;i+=1000){let r=sb.from(t).select(c||'*');(ord||[]).forEach(o=>{r=r.order(o)});const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 async function loadAll(){
@@ -619,6 +622,7 @@ const goAuth=m=>{S.page='auth';S.mode=m;S.urlErr='';render();window.scrollTo(0,0
 /* ---- language: Hinglish (default) / English ---- */
 let LANG='hi';try{LANG=localStorage.getItem('sk_lang')||'hi'}catch(e){}
 const EN={
+"Password ke shuru ya ant mein space nahi hona chahiye.":"The password must not start or end with a space.",
 "Namaste Sharma Ji,":"Hello Sharma Ji,",
 "Aapka ₹2,450 ka payment Sharma General Store ke records ke according pending hai.":"Your payment of ₹2,450 is pending as per Sharma General Store’s records.",
 "Kripya apna payment jald complete karein.":"Please complete your payment soon.",
@@ -768,7 +772,7 @@ const EN={
 "Har tarah ki chhoti dukaan ke liye":"For every kind of small shop","Kirana · Medical · Hardware · Kapde · Grocery · General store":"Grocery (Kirana) · Medical · Hardware · Clothing · General stores","Jald aa raha hai":"Coming soon","Automatic WhatsApp reminders aur PDF statements":"Automatic WhatsApp reminders and PDF statements","Aaj hi apna khata digital karein":"Take your ledger digital today",
 "Google login abhi chalu nahi hai. Email se login karein.":"Google sign-in is not enabled yet. Please use email to log in.","Party khata":"Party Ledger","Party-wise baaki (Trial Balance)":"Party-wise Outstanding (Trial Balance)","Udhaar (Dr)":"Credit given (Dr)","Jama (Cr)":"Received (Cr)","Abhi koi hisaab nahi":"No accounts yet","Pehla udhaar likhne par party-wise hisaab yahan dikhega.":"The party-wise summary will appear here after your first credit entry.","Dr = Udhaar diya, Cr = Payment mila":"Dr = credit given (udhaar), Cr = payment received","Din-wise hisaab (sabhi grahak)":"Date-wise transactions (all customers)","Mahine-wise hisaab":"Month-wise summary","Yaad dilao":"Reminders","Naya udhaar":"New credit entry","Khata":"Books","Udhaar diya":"Credit given","Is period ka hisaab":"Summary for this period","Sab dekhein":"View all","Payments mili":"Total received","Is samay mein koi payment nahi":"No payments in this period","💬 Confirmation bhejein":"💬 Send receipt"
 };
-const PAT=[[/^Udhaar (.*) · Mila (.*)$/,"Credit $1 · Received $2"],[/^Baaki: (.*)$/,"Balance: $1"],[/^Baad mein baaki: (.*)$/,"Balance after: $1"],[/^Raashi baaki \((.*)\) se zyada nahi ho sakti$/,"Amount cannot exceed the balance ($1)"],[/^Aaj (\d+) grahak ka payment due hai$/,"$1 customers have payments due today"],[/^Aaj due \((\d+)\)$/,"Due today ($1)"],[/^Kul (.*)\. Neeche se WhatsApp reminder bhejein\.$/,"Total $1. Send WhatsApp reminders below."],[/^Namaste, (.*) 🙏$/,"Hello, $1 🙏"],[/^(\d{2}\/\d{2}\/\d{4}) · Udhaar$/,"$1 · Credit"]];
+const PAT=[[/^Email jo aapne daala: (.*)$/,"Email you entered: $1"],[/^Udhaar (.*) · Mila (.*)$/,"Credit $1 · Received $2"],[/^Baaki: (.*)$/,"Balance: $1"],[/^Baad mein baaki: (.*)$/,"Balance after: $1"],[/^Raashi baaki \((.*)\) se zyada nahi ho sakti$/,"Amount cannot exceed the balance ($1)"],[/^Aaj (\d+) grahak ka payment due hai$/,"$1 customers have payments due today"],[/^Aaj due \((\d+)\)$/,"Due today ($1)"],[/^Kul (.*)\. Neeche se WhatsApp reminder bhejein\.$/,"Total $1. Send WhatsApp reminders below."],[/^Namaste, (.*) 🙏$/,"Hello, $1 🙏"],[/^(\d{2}\/\d{2}\/\d{4}) · Udhaar$/,"$1 · Credit"]];
 function trText(s){if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let v=EN[k];if(v===undefined)for(const[r,x]of PAT)if(r.test(k)){v=k.replace(r,x);break}return v===undefined||v===k?s:s.replace(k,()=>v)}
 function trNode(root){if(LANG!=='en'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode())ns.push(n);
   ns.forEach(n=>{if(n.parentNode&&/^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(n.parentNode.nodeName))return;const v=trText(n.nodeValue);if(v!==n.nodeValue){if(n._o===undefined)n._o=n.nodeValue;n.nodeValue=v}});
@@ -781,7 +785,7 @@ function render(){render0();const a=$('#app');if(a&&!window.__shell&&!(S.auth===
 new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(m.type==='characterData')trNode(m.target.parentNode);else m.addedNodes.forEach(n=>trNode(n.nodeType===1?n:n.parentNode))})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev==='PASSWORD_RECOVERY'){S.auth='recover';render();return}
-  if(ses){S.email=ses.user.email||'';S.name=(ses.user.user_metadata&&(ses.user.user_metadata.full_name||ses.user.user_metadata.name))||'';if(S.auth!=='in'&&S.auth!=='recover'){S.auth='in';S.loaded=false;render();setTimeout(loadAll,0)}}
+  if(ses){S.email=ses.user.email||'';S.name=(ses.user.user_metadata&&(ses.user.user_metadata.full_name||ses.user.user_metadata.name))||'';if(S.auth!=='in'&&S.auth!=='recover'){S.auth='in';if(!location.hash.startsWith('#/'))S.v='home';S.loaded=false;render();setTimeout(loadAll,0)}}
   else{S.auth='out';S.page='landing';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}D={shop:null,custs:[],led:[],rem:[]};S.loaded=false;S.v='home';render()}
 });
 checkGoogle();

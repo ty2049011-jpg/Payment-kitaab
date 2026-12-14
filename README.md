@@ -63,3 +63,10 @@ The button is built in and **stays hidden until the Google provider is enabled**
 
 ## Accounting convention
 Customers are debtors. Udhaar given = **Debit (Dr)**, payment received = **Credit (Cr)**. Balance is shown as `Dr` (customer owes) or `Cr`. Reversals are posted on the opposite side, so the original entry and its reversal both stay visible in statements (audit trail) and the running balance stays correct.
+
+## Login investigation (14 Dec 2026)
+- Backend healthy: all accounts verified, bcrypt hashes present, none banned; the frontend reaches the correct Supabase project.
+- `invalid_credentials` from Supabase means *wrong password or unregistered email* (identical response by design).
+- Password-reset emails were requested but never completed (tokens unused) -> default SMTP + Site URL `localhost:3000` (dashboard settings, see "Auth troubleshooting").
+- Code hardening: trailing-space retry on login, whitespace rejected at signup/reset, no autocorrect/capitalise on credential fields, submitted email shown in the error.
+- Tests: `node tests/app.test.js` and `node tests/auth.test.js`.
